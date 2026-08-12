@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { EnergyDiagram } from './engine/EnergyDiagram';
 import { usePlayback } from './engine/usePlayback';
 import { useTheme } from './engine/useTheme';
+import { useLanguage } from './engine/useLanguage';
 import { REACTIONS, REACTIONS_BY_KEY, DEFAULT_REACTION_KEY } from './reactions';
 import { StepRow } from './components/StepRow';
 import { DescriptionPanel } from './components/DescriptionPanel';
 import { PlaybackControls } from './components/PlaybackControls';
 import { ThemeToggle } from './components/ThemeToggle';
+import { LanguageToggle } from './components/LanguageToggle';
 import { Home } from './components/Home';
+import { tr } from './i18n/strings';
 
 type Screen = 'home' | 'sim';
 
@@ -17,6 +20,7 @@ export default function App() {
   const active = REACTIONS_BY_KEY[activeKey];
   const { t, playing, play, stop, reset, seek, tweenTo } = usePlayback(active.speed);
   const { choice: themeChoice, cycle: cycleTheme } = useTheme();
+  const { lang, toggle: toggleLang } = useLanguage();
 
   function switchTo(key: string) {
     if (key === activeKey) return;
@@ -42,16 +46,19 @@ export default function App() {
   return (
     <div className="wrap">
       <div className="top-row">
-        <p className="eyebrow">Mecanismos en movimiento</p>
-        <ThemeToggle choice={themeChoice} onCycle={cycleTheme} />
+        <p className="eyebrow">{tr('appName', lang)}</p>
+        <div className="top-toggles">
+          <LanguageToggle lang={lang} onToggle={toggleLang} />
+          <ThemeToggle choice={themeChoice} onCycle={cycleTheme} lang={lang} />
+        </div>
       </div>
 
       {screen === 'home' ? (
-        <Home reactions={REACTIONS} onSelect={selectFromHome} />
+        <Home reactions={REACTIONS} onSelect={selectFromHome} lang={lang} />
       ) : (
         <>
           <button className="back-btn" onClick={goHome}>
-            ← Elegir otra reacción
+            {tr('backButton', lang)}
           </button>
 
           <div className="tabs">
@@ -61,12 +68,12 @@ export default function App() {
                 className={`tab-btn${r.key === activeKey ? ' active' : ''}`}
                 onClick={() => switchTo(r.key)}
               >
-                {r.tabLabel}
+                {r.tabLabel[lang]}
               </button>
             ))}
           </div>
 
-          <h1 dangerouslySetInnerHTML={{ __html: active.title }} />
+          <h1 dangerouslySetInnerHTML={{ __html: active.title[lang] }} />
           <p className="equation" dangerouslySetInnerHTML={{ __html: active.equation }} />
 
           <div className="panel">
@@ -75,43 +82,44 @@ export default function App() {
                 <MoleculeView t={t} />
               </div>
               <div>
-                <p className="energy-title">Coordenada de reacción</p>
-                <EnergyDiagram t={t} energy={active.energy} />
+                <p className="energy-title">{tr('energyCoord', lang)}</p>
+                <EnergyDiagram t={t} energy={active.energy} lang={lang} />
               </div>
             </div>
 
             <div className="legend">
               <div className="legend-item">
                 <span className="swatch" style={{ background: 'var(--e-in)' }} />
-                Par electrónico del nucleófilo/base
+                {tr('legendNucleophile', lang)}
               </div>
               <div className="legend-item">
                 <span className="swatch" style={{ background: 'var(--e-out)' }} />
-                Par electrónico del grupo saliente
+                {tr('legendLeaving', lang)}
               </div>
               <div className="legend-item">
                 <span className="swatch" style={{ background: 'var(--bond)' }} />
-                Enlace σ
+                {tr('legendSigma', lang)}
               </div>
               {active.extraLegend?.map((label) => (
-                <div className="legend-item" key={label}>
+                <div className="legend-item" key={label.en}>
                   <span className="swatch-dashed" />
-                  {label}
+                  {label[lang]}
                 </div>
               ))}
             </div>
           </div>
 
           <div className="panel controls-panel">
-            <StepRow steps={active.steps} t={t} onSelect={tweenTo} />
+            <StepRow steps={active.steps} t={t} onSelect={tweenTo} lang={lang} />
             <PlaybackControls
               t={t}
               playing={playing}
               onPlayPause={() => (playing ? stop() : play())}
               onReset={reset}
               onSeek={seek}
+              lang={lang}
             />
-            <DescriptionPanel steps={active.steps} t={t} badge={badge} />
+            <DescriptionPanel steps={active.steps} t={t} badge={badge} lang={lang} />
           </div>
         </>
       )}

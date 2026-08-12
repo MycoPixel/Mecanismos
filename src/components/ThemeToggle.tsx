@@ -1,25 +1,29 @@
 import type { ThemeChoice } from '../engine/useTheme';
+import type { Lang } from '../engine/types';
+import { tr, type UIKey } from '../i18n/strings';
 
-const LABELS: Record<ThemeChoice, string> = {
-  system: '🖥️ Sistema',
-  light: '☀️ Claro',
-  dark: '🌙 Oscuro',
+const LABEL_KEY: Record<ThemeChoice, UIKey> = {
+  system: 'themeSystem',
+  light: 'themeLight',
+  dark: 'themeDark',
 };
 
 interface ThemeToggleProps {
   choice: ThemeChoice;
   onCycle: () => void;
+  lang: Lang;
 }
 
-export function ThemeToggle({ choice, onCycle }: ThemeToggleProps) {
+export function ThemeToggle({ choice, onCycle, lang }: ThemeToggleProps) {
+  const label = tr(LABEL_KEY[choice], lang);
   return (
     <button
       className="theme-btn"
       onClick={onCycle}
-      title="Cambiar tema (sistema → claro → oscuro)"
-      aria-label={`Tema actual: ${LABELS[choice]}. Click para cambiar.`}
+      title={tr('themeTitle', lang)}
+      aria-label={`${tr('themeAria', lang)} ${label}. ${tr('themeAriaClick', lang)}`}
     >
-      {LABELS[choice]}
+      {label}
     </button>
   );
 }

@@ -1,9 +1,11 @@
-import type { EnergyProfile } from './types';
+import type { EnergyProfile, Lang } from './types';
 import { clamp } from './math';
+import { tr } from '../i18n/strings';
 
 interface EnergyDiagramProps {
   t: number;
   energy: EnergyProfile;
+  lang: Lang;
 }
 
 const W = 240;
@@ -12,7 +14,7 @@ const PAD = 26;
 const BASE_Y = H - 30;
 const PEAK_Y = 26;
 
-export function EnergyDiagram({ t, energy }: EnergyDiagramProps) {
+export function EnergyDiagram({ t, energy, lang }: EnergyDiagramProps) {
   const curveY = (x: number) => BASE_Y - (BASE_Y - PEAK_Y) * energy.curve(clamp(x, 0, 1));
 
   const points: string[] = [];
@@ -35,7 +37,7 @@ export function EnergyDiagram({ t, energy }: EnergyDiagramProps) {
         const py = curveY(p.x);
         return (
           <text
-            key={p.label}
+            key={`${p.label.en}-${p.x}`}
             x={px}
             y={p.below ? py + 18 : py - 10}
             textAnchor="middle"
@@ -43,15 +45,15 @@ export function EnergyDiagram({ t, energy }: EnergyDiagramProps) {
             fontSize={8.5}
             fill="var(--text-dim)"
           >
-            {p.label}
+            {p.label[lang]}
           </text>
         );
       })}
       <text x={PAD} y={H - 12} fontFamily="JetBrains Mono" fontSize={8.5} fill="var(--text-dim)">
-        Reactivos
+        {tr('energyReactants', lang)}
       </text>
       <text x={W - PAD} y={H - 12} textAnchor="end" fontFamily="JetBrains Mono" fontSize={8.5} fill="var(--text-dim)">
-        Productos
+        {tr('energyProducts', lang)}
       </text>
       <circle cx={markX} cy={markY} r={9} fill="var(--e-in)" opacity={0.25} />
       <circle cx={markX} cy={markY} r={5} fill="var(--e-in)" />

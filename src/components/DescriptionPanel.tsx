@@ -1,12 +1,14 @@
-import type { ReactionStep } from '../engine/types';
+import type { ReactionStep, Lang, LocalizedText } from '../engine/types';
+import { tr } from '../i18n/strings';
 
 interface DescriptionPanelProps {
   steps: ReactionStep[];
   t: number;
-  badge?: { text: string; visible: boolean };
+  badge?: { text: LocalizedText; visible: boolean };
+  lang: Lang;
 }
 
-export function DescriptionPanel({ steps, t, badge }: DescriptionPanelProps) {
+export function DescriptionPanel({ steps, t, badge, lang }: DescriptionPanelProps) {
   let active = steps[0];
   let index = 0;
   steps.forEach((s, i) => {
@@ -19,10 +21,10 @@ export function DescriptionPanel({ steps, t, badge }: DescriptionPanelProps) {
   return (
     <div className="desc-box">
       <p className="desc-step">
-        Paso {index + 1} de {steps.length} · {active.label}
+        {tr('stepPrefix', lang)} {index + 1} {tr('stepOf', lang)} {steps.length} · {active.label[lang]}
       </p>
-      <p className="desc-text">{active.desc}</p>
-      {badge && <span className={`badge${badge.visible ? ' show' : ''}`}>{badge.text}</span>}
+      <p className="desc-text">{active.desc[lang]}</p>
+      {badge && <span className={`badge${badge.visible ? ' show' : ''}`}>{badge.text[lang]}</span>}
     </div>
   );
 }

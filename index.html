@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>Mecanismos en movimiento</title>
+    <title>Mechanisms in Motion</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap"
@@ -23,6 +23,21 @@
                 ? 'dark'
                 : 'light';
           document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+      // Aplica el idioma correcto (guardado, o autodetectado del navegador)
+      // antes del primer paint, para evitar un parpadeo del idioma equivocado.
+      (function () {
+        try {
+          var stored = localStorage.getItem('mecanismos-lang');
+          var lang;
+          if (stored === 'en' || stored === 'es') {
+            lang = stored;
+          } else {
+            var nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+            lang = nav.toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+          }
+          document.documentElement.setAttribute('lang', lang);
         } catch (e) {}
       })();
     </script>

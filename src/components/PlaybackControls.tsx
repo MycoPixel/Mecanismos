@@ -1,12 +1,16 @@
+import type { Lang } from '../engine/types';
+import { tr } from '../i18n/strings';
+
 interface PlaybackControlsProps {
   t: number;
   playing: boolean;
   onPlayPause: () => void;
   onReset: () => void;
   onSeek: (t: number) => void;
+  lang: Lang;
 }
 
-export function PlaybackControls({ t, playing, onPlayPause, onReset, onSeek }: PlaybackControlsProps) {
+export function PlaybackControls({ t, playing, onPlayPause, onReset, onSeek, lang }: PlaybackControlsProps) {
   return (
     <>
       <div className="slider-row">
@@ -20,10 +24,10 @@ export function PlaybackControls({ t, playing, onPlayPause, onReset, onSeek }: P
       </div>
       <div className="btn-row">
         <button className="action primary" onClick={onPlayPause}>
-          {playing ? '⏸ Pausar' : '▶ Reproducir'}
+          {playing ? tr('pause', lang) : tr('play', lang)}
         </button>
         <button className="action" onClick={onReset}>
-          Reiniciar
+          {tr('reset', lang)}
         </button>
       </div>
     </>

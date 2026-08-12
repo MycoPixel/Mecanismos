@@ -65,6 +65,12 @@ body {
   margin: 0;
 }
 
+.top-toggles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .theme-btn {
   font-family: 'JetBrains Mono', monospace;
   font-weight: 600;
