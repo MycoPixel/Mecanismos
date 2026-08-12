@@ -1,0 +1,67 @@
+import { paramAtArcLength, quadPoint, smoothstep, tangentAngleDeg, type Point } from './math';
+
+interface CurvedArrowProps {
+  p0: Point;
+  p1: Point;
+  p2: Point;
+  /** Progreso crudo de la ventana temporal de esta flecha, 0 a 1 (se suaviza internamente). */
+  progress: number;
+  color: string;
+  /** Radio del punto que representa el par de electrones viajando. */
+  dotRadius?: number;
+}
+
+/**
+ * Flecha de mecanismo con punto de electrón viajero y punta de flecha.
+ * La revelación es por longitud de arco (no por el parámetro crudo de Bézier),
+ * así la velocidad visual es uniforme. La punta solo se dibuja en el último
+ * ~18% del trazo, orientada según la tangente real en ese punto — nunca
+ * aparece antes de que la línea haya llegado.
+ */
+export function CurvedArrow({ p0, p1, p2, progress, color, dotRadius = 5 }: CurvedArrowProps) {
+  const reveal = smoothstep(progress);
+  if (reveal <= 0) return null;
+
+  const f = paramAtArcLength(p0, p1, p2, reveal);
+  const tip = quadPoint(p0, p1, p2, f);
+  const angle = tangentAngleDeg(p0, p1, p2, f);
+  const headOpacity = smoothstep((reveal - 0.82) / 0.18);
+
+  const d = `M ${p0.x} ${p0.y} Q ${p1.x} ${p1.y} ${p2.x} ${p2.y}`;
+  // Aproximamos el largo total con el mismo muestreo que paramAtArcLength
+  // (24 segmentos) para que el dasharray/dashoffset sea consistente.
+  const totalLen = arcLengthApprox(p0, p1, p2);
+  const drawnLen = totalLen * reveal;
+
+  return (
+    <g>
+      <path
+        d={d}
+        fill="none"
+        stroke={color}
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeDasharray={totalLen}
+        strokeDashoffset={totalLen - drawnLen}
+      />
+      <circle cx={tip.x} cy={tip.y} r={dotRadius} fill={color} />
+      <polygon
+        points="0,0 -11,-4.5 -11,4.5"
+        fill={color}
+        opacity={headOpacity}
+        transform={`translate(${tip.x},${tip.y}) rotate(${angle})`}
+      />
+    </g>
+  );
+}
+
+function arcLengthApprox(p0: Point, p1: Point, p2: Point, samples = 24): number {
+  let len = 0;
+  let prev = p0;
+  for (let i = 1; i <= samples; i++) {
+    const pt = quadPoint(p0, p1, p2, i / samples);
+    len += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+    prev = pt;
+  }
+  return len;
+}
