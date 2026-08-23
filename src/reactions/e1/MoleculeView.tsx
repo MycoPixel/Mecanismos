@@ -80,10 +80,15 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const HstayA = { x: betaC.x + H_STAY_A_LOCAL.dx, y: betaC.y + H_STAY_A_LOCAL.dy };
   const HstayB = { x: betaC.x + H_STAY_B_LOCAL.dx, y: betaC.y + H_STAY_B_LOCAL.dy };
 
-  // la base viaja directo hasta donde está el H (contacto real, sin quedar
-  // encima del resto de la molécula gracias a que el H ya está algo separado
-  // del carbono beta). El H se queda quieto todo este tiempo.
-  const contact = HleaveOrigin;
+  // la base se acerca hasta quedar justo AL LADO del H (no encima), dejando
+  // un hueco (GRAB_GAP) para que el H siga viéndose una vez "agarrado".
+  const GRAB_GAP = 34;
+  const toBaseX = BASE_FAR.x - HleaveOrigin.x;
+  const toBaseY = BASE_FAR.y - HleaveOrigin.y;
+  const toBaseLen = Math.hypot(toBaseX, toBaseY) || 1;
+  const ux = toBaseX / toBaseLen;
+  const uy = toBaseY / toBaseLen;
+  const contact = { x: HleaveOrigin.x + ux * GRAB_GAP, y: HleaveOrigin.y + uy * GRAB_GAP };
   const away = { x: lerp(contact.x, BASE_FAR.x, 0.45), y: lerp(contact.y, BASE_FAR.y, 0.45) };
 
   const approachProg = smoothstep(clamp((t - 0.62) / 0.23, 0, 1)); // 0.62 → 0.85: acercarse hasta tocar el H
@@ -98,8 +103,9 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const baseChargeOpacity = baseVis * (1 - smoothstep((t - 0.86) / 0.1));
 
   // el H no se mueve mientras la base se acerca; recién cuando esta llega (grabProg)
-  // se despega del carbono y pasa a viajar pegado a la base
-  const hAttachOffset = { dx: -13, dy: -7 };
+  // se despega del carbono y pasa a viajar pegado al borde de la base más
+  // cercano a su posición original — así el H nunca queda tapado por la base.
+  const hAttachOffset = { dx: -ux * 13, dy: -uy * 13 };
   const Hcur = {
     x: lerp(HleaveOrigin.x, Bx + hAttachOffset.dx, grabProg),
     y: lerp(HleaveOrigin.y, By + hAttachOffset.dy, grabProg),
