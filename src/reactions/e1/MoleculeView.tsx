@@ -123,7 +123,8 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const perpY = (dirX / dirLen) * 7;
 
   return (
-    <svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+      <g transform="scale(1.35)">
       {/* enlaces */}
       <line x1={C.x} y1={C.y} x2={Brx} y2={Bry} stroke="var(--bond)" strokeWidth={3} opacity={brBondOpacity} />
       {[0, 1].map((i) => (
@@ -227,6 +228,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       <text x={Bx - 30} y={By + 6} fontFamily="JetBrains Mono" fontWeight={600} fontSize={16} fill="var(--e-in)" opacity={baseChargeOpacity}>
         –
       </text>
+      </g>
     </svg>
   );
 }

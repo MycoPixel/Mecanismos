@@ -67,7 +67,8 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const showArrow2 = t >= a2Window[0] && t < 0.98;
 
   return (
-    <svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+      <g transform="scale(1.35)">
       {/* enlaces */}
       <line x1={C.x} y1={C.y} x2={Brx} y2={Bry} stroke="var(--bond)" strokeWidth={3} opacity={brBondOpacity} />
       {ME_OFFSETS.map((_, i) => (
@@ -164,6 +165,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       <text x={OHx} y={OHy} dy={4} textAnchor="middle" fill="#1A1A16" fontFamily="Inter" fontWeight={600} fontSize={10} opacity={oVis}>
         H
       </text>
+      </g>
     </svg>
   );
 }

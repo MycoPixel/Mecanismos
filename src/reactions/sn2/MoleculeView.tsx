@@ -57,7 +57,8 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const showArrow2 = t >= a2Window[0] && t < 0.9;
 
   return (
-    <svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+      <g transform="scale(1.35)">
       {/* enlaces */}
       <line
         x1={C.x}
@@ -147,6 +148,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
           </text>
         </g>
       ))}
+      </g>
     </svg>
   );
 }
