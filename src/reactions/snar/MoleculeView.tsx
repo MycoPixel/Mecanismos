@@ -1,0 +1,389 @@
+import { CurvedArrow } from '../../engine/CurvedArrow';
+import { LonePair } from '../../engine/LonePair';
+import { clamp, lerp, smoothstep } from '../../engine/math';
+import type { MoleculeViewProps } from '../../engine/types';
+
+// Anillo de benceno con vértice a la derecha (E) y a la izquierda (W).
+// E es el carbono ipso: lleva el Br y recibe al nucleófilo. W es el para:
+// lleva el NO2, que estabiliza el intermediario y es la razón de que esta
+// reacción ocurra en un haluro arílico.
+const RING_C = { x: 430, y: 230 };
+const R = 95;
+const SQ3_2 = 0.8660254;
+
+type Vertex = 'E' | 'NE' | 'NW' | 'W' | 'SW' | 'SE';
+
+const V: Record<Vertex, { x: number; y: number }> = {
+  E: { x: RING_C.x + R, y: RING_C.y },
+  NE: { x: RING_C.x + R / 2, y: RING_C.y - R * SQ3_2 },
+  NW: { x: RING_C.x - R / 2, y: RING_C.y - R * SQ3_2 },
+  W: { x: RING_C.x - R, y: RING_C.y },
+  SW: { x: RING_C.x - R / 2, y: RING_C.y + R * SQ3_2 },
+  SE: { x: RING_C.x + R / 2, y: RING_C.y + R * SQ3_2 },
+};
+
+// Aristas del anillo, en orden alrededor.
+const EDGES: [Vertex, Vertex][] = [
+  ['E', 'NE'], ['NE', 'NW'], ['NW', 'W'], ['W', 'SW'], ['SW', 'SE'], ['SE', 'E'],
+];
+
+// Kekulé inicial: tres dobles alternadas. La E–SE es la que se rompe al
+// adicionar y se vuelve a formar al eliminar — que desaparezca y reaparezca
+// ES la aromaticidad perdiéndose y recuperándose.
+// Clave de arista canónica: EDGES recorre el anillo y define ['SE','E'], pero
+// el conjunto tenía 'E-SE', así esa arista nunca contaba como doble y el anillo
+// arrancaba con 2 dobles en vez de 3. Ordenamos los dos extremos.
+const edgeKey = (a: Vertex, b: Vertex) => ([a, b] as Vertex[]).sort().join('-');
+
+const AROMATIC_DOUBLE = new Set(['E-SE', 'NE-NW', 'SW-W']);
+const BROKEN_DOUBLE = 'E-SE';
+
+// Hidrógenos de los carbonos que no tienen sustituyente (E lleva el Br, W el NO2).
+const H_AT: Vertex[] = ['NE', 'NW', 'SW', 'SE'];
+
+const BR_NEAR = { x: V.E.x + R, y: V.E.y };
+const BR_FAR = { x: 860, y: V.E.y };
+
+// Grupo nitro en el carbono para.
+const N_POS = { x: V.W.x - 78, y: V.W.y };
+const NO_A = { x: N_POS.x - 40, y: N_POS.y - 46 }; // O con enlace doble
+const NO_B = { x: N_POS.x - 40, y: N_POS.y + 46 }; // O con enlace simple y carga
+
+// El nucleófilo entra por la CARA del anillo, no por la cara posterior del
+// enlace C–Br: en un carbono sp² no hay hueco para el ataque trasero, y por eso
+// un haluro arílico no hace SN2. Se acerca desde arriba a la derecha para no
+// pisar al Br, que sale hacia la derecha.
+const NUC_FAR = { x: 742, y: 78 };
+const NUC_CONTACT = { x: V.E.x + 68, y: V.E.y - 68 };
+// El H se coloca del lado opuesto al que entra el O, para que no tape ni la
+// flecha de adición ni el par libre que la origina.
+const NUC_H_OFFSET = { x: -34, y: -22 };
+
+export function MoleculeView({ t }: MoleculeViewProps) {
+  // ---- fase 1: adición ----
+  const approachProg = smoothstep(clamp((t - 0.06) / 0.4, 0, 1)); // 0.06 → 0.46
+  const addProg = smoothstep(clamp((t - 0.44) / 0.14, 0, 1)); // 0.44 → 0.58: se forma el enlace
+  // El carbono ipso se separa del anillo (se va de sp² a sp³) mientras dura el
+  // intermediario, y vuelve al plano al recuperar la aromaticidad.
+  const sp3 = addProg * (1 - smoothstep(clamp((t - 0.86) / 0.14, 0, 1)));
+
+  const P: Record<Vertex, { x: number; y: number }> = {
+    ...V,
+    E: { x: V.E.x + sp3 * 10, y: V.E.y },
+  };
+
+  // El enlace E–SE (y sólo ese) se rompe al adicionar y se rearma al eliminar.
+  const doubleLoss = smoothstep(clamp((t - 0.46) / 0.12, 0, 1));
+  const doubleBack = smoothstep(clamp((t - 0.86) / 0.14, 0, 1));
+  const brokenDoubleOpacity = clamp(1 - doubleLoss + doubleBack, 0, 1);
+
+  // El anión se deslocaliza por el anillo (orto y para) y de ahí al NO2. Se
+  // dibuja en el orto SE, el más cercano al carbono ipso para que la flecha de
+  // eliminación sea local.
+  const carbanionOpacity = doubleLoss * (1 - doubleBack);
+
+  // ---- fase 2: eliminación ----
+  const brProg = smoothstep(clamp((t - 0.8) / 0.2, 0, 1));
+  const Brx = lerp(BR_NEAR.x, BR_FAR.x, brProg);
+  const brChargeOpacity = smoothstep((brProg - 0.5) / 0.4);
+
+  // ---- nucleófilo ----
+  const nucX = lerp(NUC_FAR.x, NUC_CONTACT.x, approachProg);
+  const nucY = lerp(NUC_FAR.y, NUC_CONTACT.y, approachProg);
+  const Opos = { x: lerp(nucX, P.E.x, addProg), y: lerp(nucY, P.E.y, addProg) };
+  const Hpos = {
+    x: Opos.x + NUC_H_OFFSET.x * (0.6 + 0.4 * approachProg),
+    y: Opos.y + NUC_H_OFFSET.y * (0.6 + 0.4 * approachProg),
+  };
+  // El – del hidróxido se consume al formar el enlace: el O queda neutro y la
+  // carga pasa al anillo.
+  const oChargeOpacity = 1 - addProg;
+  // posiciones fijas de los signos de carga, para que no se muevan con el O
+  const oChargePos = { x: Opos.x - 44, y: Opos.y + 6 };
+  const oAttackLPOpacity = (1 - addProg) * smoothstep(clamp((t - 0.08) / 0.1, 0, 1));
+
+  // ---- hidrógenos del anillo, con el del SE (..) más abierto en el
+  // intermediario para que se lea el carbono aniónico
+  const ringH = H_AT.map((k) => {
+    const out = { x: P[k].x - RING_C.x, y: P[k].y - RING_C.y };
+    const len = Math.hypot(out.x, out.y) || 1;
+    const spread = k === 'SE' ? 1.16 : 1;
+    return {
+      x: P[k].x + (out.x / len) * 52 * spread,
+      y: P[k].y + (out.y / len) * 52 * spread,
+    };
+  });
+
+  // ---- flechas ----
+  // 1) adición: par libre del O → carbono ipso
+  const addWindow: [number, number] = [0.2, 0.46];
+  const addArrowProg = clamp((t - addWindow[0]) / (addWindow[1] - addWindow[0]), 0, 1);
+  const showAddArrow = t >= addWindow[0] && t < 0.62;
+  const toE = { x: P.E.x - Opos.x, y: P.E.y - Opos.y };
+  const toELen = Math.hypot(toE.x, toE.y) || 1;
+  const addTail = { x: Opos.x + (toE.x / toELen) * 26, y: Opos.y + (toE.y / toELen) * 26 };
+  const addHead = { x: P.E.x - (toE.x / toELen) * 26, y: P.E.y - (toE.y / toELen) * 26 };
+
+  // 2) eliminación: el par del carbono aniónico rearma el enlace π E–SE
+  const elimWindow: [number, number] = [0.64, 0.86];
+  const elimProg = clamp((t - elimWindow[0]) / (elimWindow[1] - elimWindow[0]), 0, 1);
+  const showElimArrow = t >= elimWindow[0] && t < 0.9;
+  const seOut = { x: P.SE.x - RING_C.x, y: P.SE.y - RING_C.y };
+  const seOutLen = Math.hypot(seOut.x, seOut.y) || 1;
+  const anionTail = {
+    x: P.SE.x + (seOut.x / seOutLen) * 28,
+    y: P.SE.y + (seOut.y / seOutLen) * 28,
+  };
+  const piMid = { x: (P.E.x + P.SE.x) / 2, y: (P.E.y + P.SE.y) / 2 };
+  // perpendicular hacia AFUERA del anillo: la punta tiene que quedar en el
+  // hueco entre el carbono aniónico y el enlace, no encima del anillo
+  const piPerp = { x: seOut.y / seOutLen, y: -seOut.x / seOutLen };
+  const piHead = { x: piMid.x + piPerp.x * 15, y: piMid.y + piPerp.y * 15 };
+
+  // 3) eliminación: enlace C–Br → Br
+  const brBondMid = { x: (P.E.x + BR_NEAR.x) / 2, y: (P.E.y + BR_NEAR.y) / 2 };
+  const cbrTail = { x: brBondMid.x, y: brBondMid.y - 18 };
+  const cbrHead = { x: BR_NEAR.x - 24, y: BR_NEAR.y - 20 };
+
+  return (
+    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+      <g transform="scale(1.35)">
+      {/* aristas del anillo */}
+      {EDGES.map(([a, b]) => {
+        const isDouble = AROMATIC_DOUBLE.has(edgeKey(a, b));
+        const op = edgeKey(a, b) === BROKEN_DOUBLE ? brokenDoubleOpacity : 1;
+        // la segunda línea del doble se dibuja más corta, hacia el interior del
+        // anillo; si no, los círculos de los carbonos la tapan
+        const dx = P[b].x - P[a].x;
+        const dy = P[b].y - P[a].y;
+        const shrink = 0.2;
+        const inner = 0.16;
+        return (
+          <g key={`${a}-${b}`} opacity={op}>
+            <line x1={P[a].x} y1={P[a].y} x2={P[b].x} y2={P[b].y} stroke="var(--bond)" strokeWidth={3} />
+            {isDouble && (
+              <line
+                x1={P[a].x + dx * shrink + (RING_C.x - P[a].x) * inner}
+                y1={P[a].y + dy * shrink + (RING_C.y - P[a].y) * inner}
+                x2={P[b].x - dx * shrink + (RING_C.x - P[b].x) * inner}
+                y2={P[b].y - dy * shrink + (RING_C.y - P[b].y) * inner}
+                stroke="var(--bond)"
+                strokeWidth={3}
+              />
+            )}
+          </g>
+        );
+      })}
+
+      {/* enlace C–NO2 */}
+      <line x1={P.W.x} y1={P.W.y} x2={N_POS.x} y2={N_POS.y} stroke="var(--bond)" strokeWidth={3} />
+      {/* enlace C–Br: se afina mientras se va, igual que en SN2 */}
+      <line
+        x1={P.E.x}
+        y1={P.E.y}
+        x2={Brx}
+        y2={BR_NEAR.y}
+        stroke="var(--bond)"
+        strokeWidth={3}
+        opacity={1 - brProg}
+        strokeDasharray={t > 0.8 ? '5,5' : '0'}
+      />
+      {/* enlace O–ipso: sólo existe desde la adición en adelante */}
+      <line
+        x1={P.E.x}
+        y1={P.E.y}
+        x2={Opos.x}
+        y2={Opos.y}
+        stroke="var(--bond)"
+        strokeWidth={3}
+        opacity={addProg}
+      />
+      {/* N=O (doble) y N–O⁻ (simple), la forma de resonancia habitual del nitro */}
+      <line x1={N_POS.x} y1={N_POS.y} x2={NO_A.x} y2={NO_A.y} stroke="var(--bond)" strokeWidth={3} />
+      <line
+        x1={N_POS.x + (NO_A.x - N_POS.x) * 0.24}
+        y1={N_POS.y + (NO_A.y - N_POS.y) * 0.24 - 5}
+        x2={NO_A.x + (N_POS.x - NO_A.x) * 0.24}
+        y2={NO_A.y + (N_POS.y - NO_A.y) * 0.24 - 5}
+        stroke="var(--bond)"
+        strokeWidth={3}
+      />
+      <line x1={N_POS.x} y1={N_POS.y} x2={NO_B.x} y2={NO_B.y} stroke="var(--bond)" strokeWidth={3} />
+      {/* enlace O–H del nucleófilo */}
+      <line x1={Opos.x} y1={Opos.y} x2={Hpos.x} y2={Hpos.y} stroke="var(--bond)" strokeWidth={2.5} />
+
+      {/* pares libres */}
+      <LonePair cx={Brx} cy={BR_NEAR.y} dx={0} dy={-32} color="var(--e-out)" opacity={1} />
+      <LonePair cx={Brx} cy={BR_NEAR.y} dx={0} dy={32} color="var(--e-out)" opacity={1} />
+      <LonePair cx={Brx} cy={BR_NEAR.y} dx={34} dy={0} color="var(--e-out)" opacity={1} />
+      <LonePair cx={Brx} cy={BR_NEAR.y} dx={-34} dy={0} color="var(--e-out)" opacity={brChargeOpacity} />
+      {/* nitro: un O con carga negativa (forma de resonancia habitual) */}
+      <LonePair cx={NO_B.x} cy={NO_B.y} dx={0} dy={30} color="var(--e-in)" opacity={1} />
+      <LonePair cx={NO_B.x} cy={NO_B.y} dx={-30} dy={0} color="var(--e-in)" opacity={1} />
+      <LonePair cx={NO_A.x} cy={NO_A.y} dx={0} dy={-30} color="var(--e-in)" opacity={1} />
+      <LonePair cx={NO_A.x} cy={NO_A.y} dx={30} dy={0} color="var(--e-in)" opacity={1} />
+      {/* nucleófilo: el que ataca + los otros dos */}
+      <LonePair
+        cx={Opos.x}
+        cy={Opos.y}
+        dx={(toE.x / toELen) * 26}
+        dy={(toE.y / toELen) * 26}
+        color="var(--e-in)"
+        opacity={oAttackLPOpacity}
+      />
+      <LonePair cx={Opos.x} cy={Opos.y} dx={24} dy={-18} color="var(--e-in)" opacity={oChargeOpacity * 0.9} />
+      <LonePair cx={Opos.x} cy={Opos.y} dx={6} dy={-32} color="var(--e-in)" opacity={oChargeOpacity * 0.9} />
+      {/* par libre del carbono aniónico */}
+      <LonePair
+        cx={P.SE.x}
+        cy={P.SE.y}
+        dx={(seOut.x / seOutLen) * 28}
+        dy={(seOut.y / seOutLen) * 28}
+        color="var(--e-in)"
+        opacity={carbanionOpacity}
+      />
+
+      {/* flechas */}
+      {showAddArrow && (
+        <CurvedArrow
+          p0={addTail}
+          p1={{
+            x: (addTail.x + addHead.x) / 2 + (toE.y / toELen) * 34,
+            y: (addTail.y + addHead.y) / 2 - (toE.x / toELen) * 34,
+          }}
+          p2={addHead}
+          progress={addArrowProg}
+          color="var(--e-in)"
+        />
+      )}
+      {showElimArrow && (
+        <>
+          <CurvedArrow
+            p0={anionTail}
+            p1={{
+              x: (anionTail.x + piHead.x) / 2 + piPerp.x * 34,
+              y: (anionTail.y + piHead.y) / 2 + piPerp.y * 34,
+            }}
+            p2={piHead}
+            progress={elimProg}
+            color="var(--e-in)"
+          />
+          <CurvedArrow
+            p0={cbrTail}
+            p1={{ x: (cbrTail.x + cbrHead.x) / 2, y: Math.min(cbrTail.y, cbrHead.y) - 40 }}
+            p2={cbrHead}
+            progress={elimProg}
+            color="var(--e-out)"
+          />
+        </>
+      )}
+
+      {/* carbonos del anillo */}
+      {(Object.keys(P) as Vertex[]).map((k) => (
+        <g key={k}>
+          <circle
+            cx={P[k].x}
+            cy={P[k].y}
+            r={k === 'E' ? 20 : k === 'W' ? 20 : 16}
+            fill="var(--carbon)"
+            stroke="var(--carbon-stroke)"
+            strokeWidth={2}
+          />
+          <text
+            x={P[k].x}
+            y={P[k].y}
+            dy={5}
+            textAnchor="middle"
+            fill="#0A0D14"
+            fontFamily="Inter"
+            fontWeight={600}
+            fontSize={14}
+          >
+            C
+          </text>
+        </g>
+      ))}
+      {/* carga del carbono aniónico */}
+      <text
+        x={P.SE.x + (seOut.x / seOutLen) * 34}
+        y={P.SE.y + (seOut.y / seOutLen) * 34 + 6}
+        fontFamily="JetBrains Mono"
+        fontWeight={600}
+        fontSize={17}
+        fill="var(--e-in)"
+        opacity={carbanionOpacity}
+      >
+        –
+      </text>
+
+      {/* hidrógenos del anillo */}
+      {ringH.map((p, i) => (
+        <g key={H_AT[i]} opacity={1}>
+          <circle cx={p.x} cy={p.y} r={10} fill="var(--hydrogen)" stroke="var(--hydrogen-stroke)" strokeWidth={1.5} />
+          <text x={p.x} y={p.y} dy={3.5} textAnchor="middle" fill="#1A1A16" fontFamily="Inter" fontWeight={600} fontSize={9}>
+            H
+          </text>
+        </g>
+      ))}
+
+      {/* grupo nitro */}
+      <circle cx={N_POS.x} cy={N_POS.y} r={19} fill="var(--nitrogen)" stroke="var(--nitrogen-stroke)" strokeWidth={2} />
+      <text x={N_POS.x} y={N_POS.y} dy={5} textAnchor="middle" fill="#0A0D14" fontFamily="Inter" fontWeight={600} fontSize={14}>
+        N
+      </text>
+      <text x={N_POS.x + 16} y={N_POS.y + 20} fontFamily="JetBrains Mono" fontWeight={600} fontSize={14} fill="var(--e-in)">
+        +
+      </text>
+      <circle cx={NO_A.x} cy={NO_A.y} r={17} fill="var(--oxygen)" stroke="var(--oxygen-stroke)" strokeWidth={2} />
+      <text x={NO_A.x} y={NO_A.y} dy={4.5} textAnchor="middle" fill="#fff" fontFamily="Inter" fontWeight={600} fontSize={13}>
+        O
+      </text>
+      <circle cx={NO_B.x} cy={NO_B.y} r={17} fill="var(--oxygen)" stroke="var(--oxygen-stroke)" strokeWidth={2} />
+      <text x={NO_B.x} y={NO_B.y} dy={4.5} textAnchor="middle" fill="#fff" fontFamily="Inter" fontWeight={600} fontSize={13}>
+        O
+      </text>
+      <text x={NO_B.x - 40} y={NO_B.y + 6} fontFamily="JetBrains Mono" fontWeight={600} fontSize={16} fill="var(--e-in)">
+        –
+      </text>
+
+      {/* bromo */}
+      <circle cx={Brx} cy={BR_NEAR.y} r={22} fill="var(--bromine)" stroke="var(--bromine-stroke)" strokeWidth={2} />
+      <text x={Brx} y={BR_NEAR.y} dy={5} textAnchor="middle" fill="#fff" fontFamily="Inter" fontWeight={600} fontSize={13}>
+        Br
+      </text>
+      <text
+        x={Brx + 30}
+        y={BR_NEAR.y - 20}
+        fontFamily="JetBrains Mono"
+        fontWeight={600}
+        fontSize={16}
+        fill="var(--e-out)"
+        opacity={brChargeOpacity}
+      >
+        –
+      </text>
+
+      {/* nucleófilo */}
+      <circle cx={Opos.x} cy={Opos.y} r={19} fill="var(--oxygen)" stroke="var(--oxygen-stroke)" strokeWidth={2} />
+      <text x={Opos.x} y={Opos.y} dy={5} textAnchor="middle" fill="#fff" fontFamily="Inter" fontWeight={600} fontSize={14} opacity={1 - addProg * 0.15}>
+        O
+      </text>
+      <text
+        x={oChargePos.x}
+        y={oChargePos.y}
+        fontFamily="JetBrains Mono"
+        fontWeight={600}
+        fontSize={16}
+        fill="var(--e-in)"
+        opacity={oChargeOpacity}
+      >
+        –
+      </text>
+      <circle cx={Hpos.x} cy={Hpos.y} r={10} fill="var(--hydrogen)" stroke="var(--hydrogen-stroke)" strokeWidth={1.5} />
+      <text x={Hpos.x} y={Hpos.y} dy={3.5} textAnchor="middle" fill="#1A1A16" fontFamily="Inter" fontWeight={600} fontSize={9}>
+        H
+      </text>
+      </g>
+    </svg>
+  );
+}

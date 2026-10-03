@@ -1,0 +1,93 @@
+import type { ReactionModule } from '../../engine/types';
+import { gauss } from '../../engine/math';
+import { MoleculeView } from './MoleculeView';
+
+export const snar: ReactionModule = {
+  key: 'snar',
+  tabLabel: { en: 'SNAr · aromatic substitution', es: 'SNAr · sustitución aromática' },
+  title: {
+    en: 'Nucleophilic aromatic substitution (S<sub>N</sub>Ar)',
+    es: 'Sustitución nucleofílica aromática (S<sub>N</sub>Ar)',
+  },
+  equation: {
+    en: 'p-NO<sub>2</sub>–C<sub>6</sub>H<sub>4</sub>–Br + HO<sup>–</sup> &nbsp;→&nbsp; <b>Meisenheimer</b> &nbsp;→&nbsp; p-NO<sub>2</sub>–C<sub>6</sub>H<sub>4</sub>–OH + Br<sup>–</sup>',
+    es: 'p-NO<sub>2</sub>–C<sub>6</sub>H<sub>4</sub>–Br + HO<sup>–</sup> &nbsp;→&nbsp; <b>Meisenheimer</b> &nbsp;→&nbsp; p-NO<sub>2</sub>–C<sub>6</sub>H<sub>4</sub>–OH + Br<sup>–</sup>',
+  },
+  summary: {
+    en: 'An aryl halide reacts by addition–elimination, not SN1 or SN2: the nucleophile adds to the ring, forming a real anionic intermediate, then bromide leaves and aromaticity returns.',
+    es: 'Un haluro arílico reacciona por adición–eliminación, no por SN1 ni SN2: el nucleófilo se suma al anillo formando un intermediario aniónico real, y después sale el bromuro y vuelve la aromaticidad.',
+  },
+  steps: [
+    {
+      t: 0.0,
+      label: { en: 'Reactants', es: 'Reactivos' },
+      desc: {
+        en: '1-bromo-4-nitrobenzene and hydroxide. The ring is aromatic and flat, and the C–Br bond is short — there is no room behind it. That is why this substrate cannot react by SN2, and why it cannot do SN1 either: an aryl carbocation would be far too unstable.',
+        es: '1-bromo-4-nitrobenzeno e hidróxido. El anillo es aromático y plano, y el enlace C–Br es corto — no hay espacio detrás. Por eso este sustrato no reacciona por SN2, ni por SN1 tampoco: un carbocatión arílico sería demasiado inestable.',
+      },
+    },
+    {
+      t: 0.2,
+      label: { en: 'Addition to the ring', es: 'Adición al anillo' },
+      desc: {
+        en: 'The hydroxide lone pair attacks the ring carbon that carries the bromine. Note where it comes from: from the face of the ring, not from behind the C–Br bond. This is the defining step of SNAr.',
+        es: 'El par libre del hidróxido ataca al carbono del anillo que lleva el bromo. Fíjate de dónde viene: desde la cara del anillo, no por detrás del enlace C–Br. Este es el paso que define al SNAr.',
+      },
+    },
+    {
+      t: 0.55,
+      label: { en: 'Meisenheimer intermediate', es: 'Intermediario de Meisenheimer' },
+      desc: {
+        en: 'A real intermediate, not a transition state. That ring carbon has become sp³, so the aromatic π system is broken — watch one double bond disappear. The hydroxide has used its lone pair to bond, so the oxygen is now neutral and the negative charge has moved onto the ring, delocalized over the ortho and para positions.',
+        es: 'Un intermediario real, no un estado de transición. Ese carbono del anillo pasó a sp³, así que el sistema π aromático se rompe — mirá cómo desaparece un enlace doble. El hidróxido usó su par libre para formar el enlace, así que el oxígeno quedó neutro y la carga negativa pasó al anillo, deslocalizada en las posiciones orto y para.',
+      },
+    },
+    {
+      t: 0.7,
+      label: { en: 'Why the nitro group matters', es: 'Por qué importa el grupo nitro' },
+      desc: {
+        en: 'The nitro group sits exactly para to the leaving group, so it can accept that negative charge by resonance. Without it this second step would have an enormous barrier and the reaction simply would not happen — which is why chlorobenzene resists substitution while 4-nitrochlorobenzene does not.',
+        es: 'El grupo nitro está justo en para respecto al grupo saliente, así que puede aceptar esa carga negativa por resonancia. Sin él, este segundo paso tendría una barrera enorme y la reacción no ocurriría — por eso el clorobenceno resiste la sustitución y el 4-nitroclorobenceno no.',
+      },
+    },
+    {
+      t: 0.84,
+      label: { en: 'Elimination', es: 'Eliminación' },
+      desc: {
+        en: 'The ring electrons reform the π bond and aromaticity returns, and the carbon–bromine bond breaks sending both electrons out with the bromine. The third double bond reappearing is aromaticity being restored.',
+        es: 'Los electrones del anillo reforman el enlace π y vuelve la aromaticidad, y el enlace carbono–bromo se rompe y se lleva ambos electrones. Que reaparezca el tercer enlace doble es la aromaticidad recuperándose.',
+      },
+    },
+    {
+      t: 1.0,
+      label: { en: 'Products', es: 'Productos' },
+      desc: {
+        en: '4-nitrophenol and bromide ion. Note that the overall balance is only just favourable, so this reaction usually needs heat or a good leaving group to be driven — the nitro group buys a low barrier, not a favourable equilibrium.',
+        es: '4-nitrofenol y ion bromuro. Notá que el balance global es apenas favorable, así que esta reacción suele necesitar calor o un buen grupo saliente para impulsarse — el grupo nitro compra una barrera baja, no un equilibrio favorable.',
+      },
+    },
+  ],
+  energy: {
+    // Dos barreras y un intermediario real. La primera (adición) es la más alta:
+    // hay que romper la aromaticidad. La segunda es más baja porque el NO2
+    // estabiliza el anión. El producto queda un poco por encima del reactivo.
+    curve: (x) => (gauss(x, 0.28, 0.85, 0.07) + gauss(x, 0.78, 0.62, 0.07)) / 0.9 + 0.15 * x,
+    peaks: [
+      { x: 0.28, label: { en: '‡₁', es: '‡₁' } },
+      { x: 0.78, label: { en: '‡₂', es: '‡₂' } },
+      { x: 0.52, label: { en: 'Meisenheimer', es: 'Meisenheimer' }, below: true },
+    ],
+  },
+  speed: (t) => (t > 0.18 && t < 0.62 ? 0.34 : 1),
+  badge: (t) => ({
+    text: {
+      en: 'Addition–elimination: the only substitution pathway an aryl halide has',
+      es: 'Adición–eliminación: el único camino de sustitución que tiene un haluro arílico',
+    },
+    visible: t > 0.5 && t < 0.82,
+  }),
+  extraLegend: [
+    { en: 'Delocalized negative charge (Meisenheimer)', es: 'Carga negativa deslocalizada (Meisenheimer)' },
+  ],
+  MoleculeView,
+};

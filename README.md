@@ -10,6 +10,12 @@ Reacciones incluidas por ahora:
   posterior, estado de transición único, inversión de Walden).
 - **SN1** — sustitución nucleofílica unimolecular (ionización, carbocatión
   plano como intermedio real, ataque desde cualquiera de las dos caras).
+- **SNAr** — sustitución nucleofílica aromática, por adición–eliminación: el
+  nucleófilo se suma al anillo formando el intermediario aniónico de
+  Meisenheimer (un carbono sp³, aromaticidad rota) y después sale el bromuro
+  y vuelve la aromaticidad. Un haluro arílico no tiene ni SN1 ni SN2: no hay
+  hueco para el ataque posterior y un carbocatión arílico sería demasiado
+  inestable.
 - **E1** — eliminación unimolecular (mismo carbocatión que SN1, pero una
   base retira un hidrógeno beta y forma un alqueno en vez de que el
   nucleófilo ataque al carbono).
@@ -91,6 +97,7 @@ src/
   reactions/
     sn2/             Módulo de la reacción SN2
     sn1/             Módulo de la reacción SN1
+    snar/            Módulo de la reacción SNAr
     e1/              Módulo de la reacción E1
     e2/              Módulo de la reacción E2
     index.ts         Registro central — acá se listan las reacciones activas
@@ -106,11 +113,14 @@ el motor ni las demás reacciones para agregar una.
 2. Dentro, `MoleculeView.tsx`: un componente que recibe `{ t: number }`
    (la coordenada de reacción, de 0 a 1) y devuelve el SVG de la molécula
    en ese instante. Usar `src/reactions/sn2/MoleculeView.tsx`,
-   `src/reactions/e1/MoleculeView.tsx` o `src/reactions/e2/MoleculeView.tsx`
-   como plantilla: ahí está el patrón para animar posiciones con
-   `lerp`/`smoothstep`, dibujar flechas con `<CurvedArrow>` y pares libres
-   con `<LonePair>` — y, en el caso de E2, cómo mostrar varias flechas en
-   la misma ventana temporal para un mecanismo concertado.
+   `src/reactions/e1/MoleculeView.tsx`, `src/reactions/e2/MoleculeView.tsx`
+   o `src/reactions/snar/MoleculeView.tsx` como plantilla: ahí está el
+   patrón para animar posiciones con `lerp`/`smoothstep`, dibujar flechas con
+   `<CurvedArrow>` y pares libres con `<LonePair>` — y, en el caso de E2, cómo
+   mostrar varias flechas en la misma ventana temporal para un mecanismo
+   concertado. Ojo con `<LonePair>`: su `dx`/`dy` es un vector de
+   desplazamiento desde el átomo (hace `cx + dx`), no una dirección a
+   normalizar.
 3. Dentro, `index.tsx`: exporta un objeto que cumple la interfaz
    `ReactionModule` (ver `src/engine/types.ts`) — título, ecuación,
    resumen de una línea (para la tarjeta de la pantalla inicial), pasos
