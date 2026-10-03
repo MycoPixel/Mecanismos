@@ -32,7 +32,16 @@ const H_LEAVE_LOCAL = { dx: BETA_UX * 44, dy: BETA_UY * 44 };
 const H_STAY_A_LOCAL = { dx: BETA_UX * 8 + BETA_PX * 25, dy: BETA_UY * 8 + BETA_PY * 25 };
 const H_STAY_B_LOCAL = { dx: BETA_UX * 8 - BETA_PX * 25, dy: BETA_UY * 8 - BETA_PY * 25 };
 
-const BASE_FAR = { x: 850, y: 400 };
+// La base entra por la misma recta que C→Cβ→Hβ: en E2 el ángulo B–Hβ–Cβ
+// tiene que ser casi lineal (ataque anti-periplanar al C–Br), así que
+// aproximar sobre esta eje da la geometría correcta y evita tener que
+// posarla a mano sobre el hidrógeno.
+const APPROACH_UX = BETA_UX;
+const APPROACH_UY = BETA_UY;
+// Distancia centro a centro entre la base y el H cuando lo atrapa. El radio
+// de la base es 17 y el del H 10, así que ~27 los deja tangentes: se ven las
+// dos esferas pegadas por el enlace, sin que la base tape el hidrógeno.
+const CONTACT_GAP = 27;
 
 const mePos = ME_OFFSETS.map((o) => ({ x: C.x + o.dx * 0.55, y: C.y + o.dy }));
 const betaAnchor = mePos[BETA_IDX];
@@ -55,19 +64,40 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const HstayA = { x: betaC.x + H_STAY_A_LOCAL.dx, y: betaC.y + H_STAY_A_LOCAL.dy };
   const HstayB = { x: betaC.x + H_STAY_B_LOCAL.dx, y: betaC.y + H_STAY_B_LOCAL.dy };
 
-  const contact = HleaveOrigin;
-  const away = { x: lerp(contact.x, BASE_FAR.x, 0.45), y: lerp(contact.y, BASE_FAR.y, 0.45) };
-  const stage1 = { x: lerp(BASE_FAR.x, contact.x, approachProg), y: lerp(BASE_FAR.y, contact.y, approachProg) };
+  // El H se queda en su sitio (solo se corre 4 px hacia la base) y es la base
+  // la que se apoya al lado. Antes la base se quedaba exactamente en la
+  // posición del H y lo tapaba por completo.
+  const Hfinal = {
+    x: HleaveOrigin.x + APPROACH_UX * 4,
+    y: HleaveOrigin.y + APPROACH_UY * 4,
+  };
+  const restSpot = {
+    x: Hfinal.x + APPROACH_UX * CONTACT_GAP,
+    y: Hfinal.y + APPROACH_UY * CONTACT_GAP,
+  };
+  const startSpot = {
+    x: restSpot.x + APPROACH_UX * 300,
+    y: restSpot.y + APPROACH_UY * 300,
+  };
+  const away = { x: lerp(restSpot.x, startSpot.x, 0.4), y: lerp(restSpot.y, startSpot.y, 0.4) };
+  const stage1 = { x: lerp(startSpot.x, restSpot.x, approachProg), y: lerp(startSpot.y, restSpot.y, approachProg) };
   const Bx = lerp(stage1.x, away.x, retreatProg);
   const By = lerp(stage1.y, away.y, retreatProg);
 
   const baseVis = smoothstep(clamp((t - 0.16) / 0.14, 0, 1));
   const baseChargeOpacity = baseVis * (1 - smoothstep(clamp((t - 0.5) / 0.08, 0, 1)));
 
-  const hAttachOffset = { dx: -13, dy: -7 };
+  // Una vez atrapado, el H viaja con la base: se mantiene a CONTACT_GAP sobre
+  // la misma recta, tomando como referencia la posición actual de la base. Si
+  // el H se quedara clavado en Hfinal, al retirarse la base dejaría un enlace
+  // B–H larguísimo.
+  const Hbonded = {
+    x: Bx - APPROACH_UX * CONTACT_GAP,
+    y: By - APPROACH_UY * CONTACT_GAP,
+  };
   const Hcur = {
-    x: lerp(HleaveOrigin.x, Bx + hAttachOffset.dx, grabProg),
-    y: lerp(HleaveOrigin.y, By + hAttachOffset.dy, grabProg),
+    x: lerp(HleaveOrigin.x, Hbonded.x, grabProg),
+    y: lerp(HleaveOrigin.y, Hbonded.y, grabProg),
   };
   const sigmaCHOpacity = 1 - grabProg;
   const baseHBondOpacity = grabProg;
@@ -92,6 +122,19 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const dirLen = Math.hypot(dirX, dirY) || 1;
   const perpX = (-dirY / dirLen) * 7;
   const perpY = (dirX / dirLen) * 7;
+
+  // La tercera flecha tiene que salir del ENLACE Cα–Br, no del átomo de
+  // carbono: los dos electrones que se lleva el bromo son los del enlace σ,
+  // no un par suelto del C. Por eso el origen va sobre la línea del enlace,
+  // unos píxeles pasado el carbono (su círculo llega hasta C.x+20) y 14 px por
+  // encima para que se lea como enlace y no como átomo. Se ancla en un punto
+  // fijo —el enlace es horizontal y el Br solo se va hacia la derecha— para
+  // que la cola no "resbale" por el enlace mientras el bromo se aleja.
+  const cbondTail = { x: C.x + 40, y: C.y - 14 };
+  const cbondHead = { x: Brx - 22, y: Bry - 20 };
+  // el arco se achata/acorta con la distancia para no verse vertical cuando
+  // el bromo todavía está cerca
+  const cbondBow = clamp(Math.hypot(cbondHead.x - cbondTail.x, cbondHead.y - cbondTail.y) * 0.3, 14, 42);
 
   return (
     <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
@@ -144,11 +187,11 @@ export function MoleculeView({ t }: MoleculeViewProps) {
             progress={arrowProg}
             color="var(--e-in)"
           />
-          {/* Arrow 3: enlace Cα–Br → Br */}
+          {/* Arrow 3: enlace Cα–Br → Br (los electrones del enlace se van con el bromo) */}
           <CurvedArrow
-            p0={{ x: C.x + 14, y: C.y - 24 }}
-            p1={{ x: (C.x + 14 + Brx - 26) / 2, y: Math.min(C.y - 24, Bry - 14) - 40 }}
-            p2={{ x: Brx - 26, y: Bry - 14 }}
+            p0={cbondTail}
+            p1={{ x: (cbondTail.x + cbondHead.x) / 2, y: Math.min(cbondTail.y, cbondHead.y) - cbondBow }}
+            p2={cbondHead}
             progress={arrowProg}
             color="var(--e-out)"
           />

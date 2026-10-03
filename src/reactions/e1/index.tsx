@@ -6,8 +6,10 @@ export const e1: ReactionModule = {
   key: 'e1',
   tabLabel: { en: 'E1 · unimolecular elimination', es: 'E1 · eliminación unimolecular' },
   title: { en: 'Unimolecular elimination (E1)', es: 'Eliminación unimolecular (E1)' },
-  equation:
-    '(CH<sub>3</sub>)<sub>3</sub>C–Br + B<sup>–</sup> &nbsp;→&nbsp; <b>carbocatión</b> &nbsp;→&nbsp; (CH<sub>3</sub>)<sub>2</sub>C=CH<sub>2</sub> + B–H + Br<sup>–</sup>',
+  equation: {
+    en: '(CH<sub>3</sub>)<sub>3</sub>C–Br + B<sup>–</sup> &nbsp;→&nbsp; <b>carbocation</b> &nbsp;→&nbsp; (CH<sub>3</sub>)<sub>2</sub>C=CH<sub>2</sub> + B–H + Br<sup>–</sup>',
+    es: '(CH<sub>3</sub>)<sub>3</sub>C–Br + B<sup>–</sup> &nbsp;→&nbsp; <b>carbocatión</b> &nbsp;→&nbsp; (CH<sub>3</sub>)<sub>2</sub>C=CH<sub>2</sub> + B–H + Br<sup>–</sup>',
+  },
   summary: {
     en: 'The same carbocation as in SN1, but a base removes a neighboring H instead of attacking the carbon: an alkene forms.',
     es: 'El mismo carbocatión que en SN1, pero una base retira un H vecino en vez de atacar al carbono: se forma un alqueno.',

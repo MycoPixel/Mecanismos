@@ -17,7 +17,7 @@ export function Home({ reactions, onSelect, lang }: HomeProps) {
         {reactions.map((r) => (
           <button key={r.key} className="reaction-card" onClick={() => onSelect(r.key)}>
             <h3 dangerouslySetInnerHTML={{ __html: r.title[lang] }} />
-            <p className="card-eq" dangerouslySetInnerHTML={{ __html: r.equation }} />
+            <p className="card-eq" dangerouslySetInnerHTML={{ __html: r.equation[lang] }} />
             <p className="summary">{r.summary[lang]}</p>
           </button>
         ))}

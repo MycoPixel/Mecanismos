@@ -53,16 +53,36 @@ export function MoleculeView({ t }: MoleculeViewProps) {
     y: C.y + o.dy,
   }));
 
-  const brDist = Math.hypot(Brx - C.x, Bry - C.y);
-  const brBonded = brDist <= BOND_LEN + 8;
+  // El enlace se desvanece con la opacidad, sin un corte brusco por distancia:
+  // el guardia `Brx-C.x <= BOND_LEN+8` se disparaba en t≈0.04, mucho antes de
+  // que la opacidad empezara a bajar, y dejaba sin efecto el desvanecido
+  // gradual. Ahora el enlace se apaga entre t=0 y t≈0.20, que es justo cuando
+  // ocurre la ionización descrita en el paso 2, y la cola de la flecha puede
+  // apoyarse en un enlace que todavía se ve.
+  const brBondOpacity = Math.max(0, 1 - brProg * 2.2);
   const brChargeOpacity = smoothstep((brProg - 0.55) / 0.4);
-  const brBondOpacity = brBonded ? Math.max(0, 1 - brProg * 2.2) : 0;
 
   const cationOn = smoothstep((t - 0.26) / 0.14) * (1 - smoothstep((t - 0.7) / 0.14));
 
-  const a1Window: [number, number] = [0.05, 0.3];
+  // La ventana de la flecha termina justo cuando el enlace se desvanece
+  // (brBondOpacity llega a 0 en t≈0.197), para que el origen de la flecha
+  // nunca quede apuntando a un enlace que ya no está. Antes llegaba a 0.30,
+  // con el enlace ya borrado y la flecha todavía dibujándose.
+  const a1Window: [number, number] = [0.03, 0.19];
   const a1prog = clamp((t - a1Window[0]) / (a1Window[1] - a1Window[0]), 0, 1);
-  const showArrow1 = t >= a1Window[0] && t < 0.4;
+  const showArrow1 = t >= a1Window[0] && t < 0.2;
+
+  // La flecha tiene que salir del ENLACE Cα–Br, no del átomo de carbono: los
+  // dos electrones que se lleva el bromo son los del enlace σ. El origen va
+  // sobre la línea del enlace, unos píxeles pasado el carbono (su círculo
+  // llega hasta C.x+20) y 14 px por encima para que se lea como enlace y no
+  // como átomo. Se ancla en un punto fijo —el enlace es horizontal y el Br
+  // solo se va hacia la derecha— para que la cola no resbale por el enlace.
+  const cbondTail = { x: C.x + 40, y: C.y - 14 };
+  const cbondHead = { x: Brx - 22, y: Bry - 20 };
+  // el arco se achata/acorta con la distancia para no verse vertical cuando
+  // el bromo todavía está cerca
+  const cbondBow = clamp(Math.hypot(cbondHead.x - cbondTail.x, cbondHead.y - cbondTail.y) * 0.3, 14, 42);
 
   // ---- fase 2: eliminación (propia de E1) ----
   const betaAnchor = mePos[BETA_IDX]; // posición sin estirar, referencia estable
@@ -171,9 +191,9 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       {/* flechas */}
       {showArrow1 && (
         <CurvedArrow
-          p0={{ x: C.x + 14, y: C.y - 24 }}
-          p1={{ x: (C.x + 14 + Brx - 26) / 2, y: Math.min(C.y - 24, Bry - 14) - 40 }}
-          p2={{ x: Brx - 26, y: Bry - 14 }}
+          p0={cbondTail}
+          p1={{ x: (cbondTail.x + cbondHead.x) / 2, y: Math.min(cbondTail.y, cbondHead.y) - cbondBow }}
+          p2={cbondHead}
           progress={a1prog}
           color="var(--e-out)"
         />

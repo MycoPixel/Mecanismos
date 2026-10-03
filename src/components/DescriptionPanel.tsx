@@ -21,7 +21,10 @@ export function DescriptionPanel({ steps, t, badge, lang }: DescriptionPanelProp
   return (
     <div className="desc-box">
       <p className="desc-step">
-        {tr('stepPrefix', lang)} {index + 1} {tr('stepOf', lang)} {steps.length} · {active.label[lang]}
+        {tr('stepPrefix', lang)} {index + 1} {tr('stepOf', lang)} {steps.length} ·{' '}
+        {/* el prefijo va en mayúsculas por CSS, pero la etiqueta del paso no:
+            en mayúsculas "Hβ" se convierte en "HΒ", que se lee como "HB" */}
+        <span className="desc-step-label">{active.label[lang]}</span>
       </p>
       <p className="desc-text">{active.desc[lang]}</p>
       {badge && <span className={`badge${badge.visible ? ' show' : ''}`}>{badge.text[lang]}</span>}

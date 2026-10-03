@@ -22,7 +22,19 @@ export interface EnergyPeak {
 }
 
 export interface EnergyProfile {
-  /** Curva normalizada de energía en función de la coordenada de reacción x ∈ [0,1] → e ∈ [0,1]. */
+  /**
+   * Energía en función de la coordenada de reacción x ∈ [0,1], en unidades
+   * arbitrarias. El diagrama escala automáticamente el rango vertical, así que
+   * la curva puede devolver valores negativos: eso es lo que representa una
+   * reacción exotérmica, con los productos por debajo de los reactivos.
+   *
+   *   endotérmica   curve = (x) => 4 * x * (1 - x) + 0.4 * x
+   *   isoenergética curve = (x) => 4 * x * (1 - x)
+   *   exotérmica    curve = (x) => 4 * x * (1 - x) - 0.5 * x
+   *
+   * El 0 es el nivel de referencia de los reactivos: el eje horizontal del
+   * diagrama se dibuja ahí.
+   */
   curve: (x: number) => number;
   peaks: EnergyPeak[];
 }
@@ -48,7 +60,12 @@ export interface ReactionModule {
   key: string;
   tabLabel: LocalizedText;
   title: LocalizedText; // puede incluir HTML simple (subíndices, etc.)
-  equation: string; // notación química, igual en ambos idiomas
+  /**
+   * Notación química con el nombre del intermediario/estado de transición
+   * en línea. Es mayormente idioma-independiente, pero esa etiqueta
+   * intermedia sí se traduce, así que va como LocalizedText.
+   */
+  equation: LocalizedText;
   /** Descripción de una línea para la tarjeta de la pantalla de selección. */
   summary: LocalizedText;
   steps: ReactionStep[];
@@ -57,6 +74,16 @@ export interface ReactionModule {
   speed?: (t: number) => number;
   /** Insignia contextual opcional (ej. "inversión de Walden", "racemización"). */
   badge?: (t: number) => { text: LocalizedText; visible: boolean };
+  /**
+   * Muestra los tres ítems universales de leyenda (par del nucleófilo/base,
+   * par del grupo saliente, enlace σ). Por defecto `true`.
+   *
+   * Las reacciones de adición —Grignard, hidruro, cuprato— no tienen grupo
+   * saliente: deben ponerlo en `false` y describir sus propios ítems con
+   * `extraLegend`. Si no, la leyenda afirmaría que hay un grupo saliente en un
+   * mecanismo donde nada se va.
+   */
+  universalLegend?: boolean;
   /**
    * Ítems de leyenda propios de esta reacción, además de los tres universales
    * (par del nucleófilo, par del grupo saliente, enlace σ). Ej.: SN1 agrega

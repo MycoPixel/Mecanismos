@@ -8,7 +8,10 @@ export const sn2: ReactionModule = {
     en: 'Bimolecular nucleophilic substitution (S<sub>N</sub>2)',
     es: 'Sustitución nucleofílica bimolecular (S<sub>N</sub>2)',
   },
-  equation: 'HO<sup>–</sup> + CH<sub>3</sub>Br &nbsp;→&nbsp; <b>estado de transición</b> &nbsp;→&nbsp; CH<sub>3</sub>OH + Br<sup>–</sup>',
+  equation: {
+    en: 'HO<sup>–</sup> + CH<sub>3</sub>Br &nbsp;→&nbsp; <b>transition state</b> &nbsp;→&nbsp; CH<sub>3</sub>OH + Br<sup>–</sup>',
+    es: 'HO<sup>–</sup> + CH<sub>3</sub>Br &nbsp;→&nbsp; <b>estado de transición</b> &nbsp;→&nbsp; CH<sub>3</sub>OH + Br<sup>–</sup>',
+  },
   summary: {
     en: 'Backside attack in a single concerted step. One transition state and Walden inversion.',
     es: 'Ataque por la cara posterior en un solo paso concertado. Un único estado de transición e inversión de Walden.',

@@ -9,8 +9,10 @@ export const sn1: ReactionModule = {
     en: 'Unimolecular nucleophilic substitution (S<sub>N</sub>1)',
     es: 'Sustitución nucleofílica unimolecular (S<sub>N</sub>1)',
   },
-  equation:
-    '(CH<sub>3</sub>)<sub>3</sub>C–Br + HO<sup>–</sup> &nbsp;→&nbsp; <b>carbocatión</b> &nbsp;→&nbsp; (CH<sub>3</sub>)<sub>3</sub>C–OH + Br<sup>–</sup>',
+  equation: {
+    en: '(CH<sub>3</sub>)<sub>3</sub>C–Br + HO<sup>–</sup> &nbsp;→&nbsp; <b>carbocation</b> &nbsp;→&nbsp; (CH<sub>3</sub>)<sub>3</sub>C–OH + Br<sup>–</sup>',
+    es: '(CH<sub>3</sub>)<sub>3</sub>C–Br + HO<sup>–</sup> &nbsp;→&nbsp; <b>carbocatión</b> &nbsp;→&nbsp; (CH<sub>3</sub>)<sub>3</sub>C–OH + Br<sup>–</sup>',
+  },
   summary: {
     en: 'Ionization to a planar carbocation, then nucleophilic attack from either face. Two steps, a real intermediate.',
     es: 'Ionización a un carbocatión plano, luego ataque del nucleófilo por cualquiera de las dos caras. Dos pasos, un intermedio real.',

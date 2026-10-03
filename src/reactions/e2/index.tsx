@@ -5,8 +5,11 @@ export const e2: ReactionModule = {
   key: 'e2',
   tabLabel: { en: 'E2 · bimolecular elimination', es: 'E2 · eliminación bimolecular' },
   title: { en: 'Bimolecular elimination (E2)', es: 'Eliminación bimolecular (E2)' },
-  equation:
-    '(CH<sub>3</sub>)<sub>3</sub>C–Br + B<sup>–</sup> &nbsp;→&nbsp; (CH<sub>3</sub>)<sub>2</sub>C=CH<sub>2</sub> + B–H + Br<sup>–</sup>',
+  equation: {
+    // sin intermediario: la notación es idéntica en ambos idiomas
+    en: '(CH<sub>3</sub>)<sub>3</sub>C–Br + B<sup>–</sup> &nbsp;→&nbsp; (CH<sub>3</sub>)<sub>2</sub>C=CH<sub>2</sub> + B–H + Br<sup>–</sup>',
+    es: '(CH<sub>3</sub>)<sub>3</sub>C–Br + B<sup>–</sup> &nbsp;→&nbsp; (CH<sub>3</sub>)<sub>2</sub>C=CH<sub>2</sub> + B–H + Br<sup>–</sup>',
+  },
   summary: {
     en: 'The same substrate as E1, but everything happens in one concerted step: three arrows at once, no carbocation.',
     es: 'El mismo sustrato que E1, pero todo ocurre en un solo paso concertado: tres flechas a la vez, sin carbocatión.',

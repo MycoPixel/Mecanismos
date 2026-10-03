@@ -74,7 +74,7 @@ export default function App() {
           </div>
 
           <h1 dangerouslySetInnerHTML={{ __html: active.title[lang] }} />
-          <p className="equation" dangerouslySetInnerHTML={{ __html: active.equation }} />
+          <p className="equation" dangerouslySetInnerHTML={{ __html: active.equation[lang] }} />
 
           <div className="panel">
             <div className="stage-grid">
@@ -88,18 +88,24 @@ export default function App() {
             </div>
 
             <div className="legend">
-              <div className="legend-item">
-                <span className="swatch" style={{ background: 'var(--e-in)' }} />
-                {tr('legendNucleophile', lang)}
-              </div>
-              <div className="legend-item">
-                <span className="swatch" style={{ background: 'var(--e-out)' }} />
-                {tr('legendLeaving', lang)}
-              </div>
-              <div className="legend-item">
-                <span className="swatch" style={{ background: 'var(--bond)' }} />
-                {tr('legendSigma', lang)}
-              </div>
+              {/* las reacciones de adición no tienen grupo saliente: ocultan los
+                  tres ítems universales y describen los suyos con extraLegend */}
+              {active.universalLegend !== false && (
+                <>
+                  <div className="legend-item">
+                    <span className="swatch" style={{ background: 'var(--e-in)' }} />
+                    {tr('legendNucleophile', lang)}
+                  </div>
+                  <div className="legend-item">
+                    <span className="swatch" style={{ background: 'var(--e-out)' }} />
+                    {tr('legendLeaving', lang)}
+                  </div>
+                  <div className="legend-item">
+                    <span className="swatch" style={{ background: 'var(--bond)' }} />
+                    {tr('legendSigma', lang)}
+                  </div>
+                </>
+              )}
               {active.extraLegend?.map((label) => (
                 <div className="legend-item" key={label.en}>
                   <span className="swatch-dashed" />

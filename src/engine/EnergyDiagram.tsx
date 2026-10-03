@@ -11,30 +11,60 @@ interface EnergyDiagramProps {
 const W = 240;
 const H = 200;
 const PAD = 26;
-const BASE_Y = H - 30;
-const PEAK_Y = 26;
+const PLOT_TOP = 26;
+const PLOT_BOTTOM = H - 30;
+// límite inferior de las etiquetas, para que nunca se salgan del viewBox
+const LABEL_MAX_Y = H - 4;
+
+const SAMPLES = 40;
 
 export function EnergyDiagram({ t, energy, lang }: EnergyDiagramProps) {
-  const curveY = (x: number) => BASE_Y - (BASE_Y - PEAK_Y) * energy.curve(clamp(x, 0, 1));
+  // Muestreamos la curva para conocer su rango real. El diagrama se ajusta
+  // solo: si la curva baja de 0 (reacción exotérmica) los productos quedan
+  // por debajo de los reactivos, en vez de aplanarse contra el borde.
+  const values: number[] = [];
+  for (let i = 0; i <= SAMPLES; i++) values.push(energy.curve(clamp(i / SAMPLES, 0, 1)));
+
+  // El 0 siempre entra en el rango: es el nivel de referencia de los
+  // reactivos y sobre él se dibuja el eje horizontal.
+  let eLo = Math.min(0, ...values);
+  let eHi = Math.max(0, ...values);
+  if (eHi - eLo < 1e-6) {
+    eLo = -0.5;
+    eHi = 0.5; // perfil plano: un rango cualquiera para no dividir por cero
+  }
+  const span = eHi - eLo;
+
+  // e = eHi arriba (PLOT_TOP), e = eLo abajo (PLOT_BOTTOM)
+  const curveY = (e: number) => PLOT_TOP + ((eHi - e) / span) * (PLOT_BOTTOM - PLOT_TOP);
+  const curveYAt = (x: number) => curveY(energy.curve(clamp(x, 0, 1)));
 
   const points: string[] = [];
-  for (let i = 0; i <= 40; i++) {
-    const x = i / 40;
+  for (let i = 0; i <= SAMPLES; i++) {
+    const x = i / SAMPLES;
     const px = PAD + x * (W - 2 * PAD);
-    const py = curveY(x);
+    const py = curveY(values[i]);
     points.push(`${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`);
   }
 
   const markX = PAD + t * (W - 2 * PAD);
-  const markY = curveY(t);
+  const markY = curveYAt(t);
+
+  // El eje va al nivel de los reactivos (e = 0).
+  const axisY = curveY(0);
+  // La etiqueta de productos se ancla a su propio nivel, pero nunca por encima
+  // del eje: en una reacción casi isoenergética (como las de dos picos) los
+  // productos están al mismo nivel y la etiqueta quedaría flotando sobre la
+  // curva si la pegásemos estrictamente a su valor.
+  const productsY = Math.max(curveYAt(1), axisY);
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} xmlns="http://www.w3.org/2000/svg">
-      <line x1={PAD} y1={BASE_Y} x2={W - PAD} y2={BASE_Y} stroke="var(--panel-border)" strokeWidth={1.5} />
+      <line x1={PAD} y1={axisY} x2={W - PAD} y2={axisY} stroke="var(--panel-border)" strokeWidth={1.5} />
       <path d={points.join(' ')} fill="none" stroke="var(--text-dim)" strokeWidth={2} />
       {energy.peaks.map((p) => {
         const px = PAD + p.x * (W - 2 * PAD);
-        const py = curveY(p.x);
+        const py = curveYAt(p.x);
         return (
           <text
             key={`${p.label.en}-${p.x}`}
@@ -49,10 +79,17 @@ export function EnergyDiagram({ t, energy, lang }: EnergyDiagramProps) {
           </text>
         );
       })}
-      <text x={PAD} y={H - 12} fontFamily="JetBrains Mono" fontSize={8.5} fill="var(--text-dim)">
+      <text x={PAD} y={Math.min(axisY + 18, LABEL_MAX_Y)} fontFamily="JetBrains Mono" fontSize={8.5} fill="var(--text-dim)">
         {tr('energyReactants', lang)}
       </text>
-      <text x={W - PAD} y={H - 12} textAnchor="end" fontFamily="JetBrains Mono" fontSize={8.5} fill="var(--text-dim)">
+      <text
+        x={W - PAD}
+        y={Math.min(productsY + 18, LABEL_MAX_Y)}
+        textAnchor="end"
+        fontFamily="JetBrains Mono"
+        fontSize={8.5}
+        fill="var(--text-dim)"
+      >
         {tr('energyProducts', lang)}
       </text>
       <circle cx={markX} cy={markY} r={9} fill="var(--e-in)" opacity={0.25} />

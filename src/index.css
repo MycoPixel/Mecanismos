@@ -143,7 +143,9 @@ body {
 }
 .back-btn:hover { color: var(--e-in); }
 
-.tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+/* flex-wrap para que las pestañas passen a una segunda fila en vez de
+   comprimirse; nowrap para que ninguna etiqueta se parta en dos líneas. */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .tab-btn {
   font-family: 'Inter', sans-serif;
   font-weight: 600;
@@ -155,6 +157,7 @@ body {
   color: var(--text-muted);
   cursor: pointer;
   transition: all .15s ease;
+  white-space: nowrap;
 }
 .tab-btn:hover { border-color: var(--e-in); color: var(--text); }
 .tab-btn.active { background: var(--e-in); color: #04241F; border-color: var(--e-in); }
@@ -258,6 +261,9 @@ button.primary:hover { background: #6FE9D2; }
   text-transform: uppercase;
   margin: 0 0 6px;
 }
+/* La etiqueta del paso se escapa del uppercase del prefijo: en mayúsculas
+   los símbolos griegos cambian (Hβ → HΒ) y el texto queda todo en mayúsculas. */
+.desc-step-label { text-transform: none; }
 .desc-text { font-size: 14.5px; color: var(--text-muted); line-height: 1.55; margin: 0; }
 
 .badge {

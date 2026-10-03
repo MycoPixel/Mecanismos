@@ -30,10 +30,10 @@ se guarda en `localStorage` y tiene prioridad. Igual que con el tema
 claro/oscuro, se aplica antes del primer render (ver el script en
 `index.html`) para evitar parpadeos.
 
-Todo el texto de cada reacción (título, resumen, pasos, badge, leyenda
-extra) vive en `LocalizedText` — un objeto `{ en: '...', es: '...' }` — ver
-`src/engine/types.ts`. El texto fijo de la UI (botones, leyenda genérica,
-etc.) vive en `src/i18n/strings.ts`.
+Todo el texto de cada reacción (título, ecuación, resumen, pasos, badge,
+leyenda extra) vive en `LocalizedText` — un objeto `{ en: '...', es: '...' }`
+— ver `src/engine/types.ts`. El texto fijo de la UI (botones, leyenda
+genérica, etc.) vive en `src/i18n/strings.ts`.
 
 ## Requisitos
 
@@ -101,8 +101,33 @@ el motor ni las demás reacciones para agregar una.
    resumen de una línea (para la tarjeta de la pantalla inicial), pasos
    con sus descripciones, perfil de energía (`curve` + `peaks`), velocidad
    de reproducción opcional (`speed`) y badge/leyenda extra opcionales
-   (`badge`, `extraLegend`). Todo el texto (salvo `equation`, que es
-   notación química) va como `LocalizedText`, con clave `en` y `es`.
+   (`badge`, `extraLegend`). Todo el texto visible va como `LocalizedText`,
+   con clave `en` y `es` — incluida la `equation`: la notación en sí es la
+   misma en los dos idiomas, pero el nombre del intermediario o del estado
+   de transición que va en medio de la línea sí se traduce.
+
+   El perfil de energía es una función `curve(x) → e`, con `x` en `[0,1]` y
+   la energía `e` en unidades arbitrarias. El diagrama escala solo el rango
+   vertical, así que la curva puede dar valores negativos: eso dibuja una
+   reacción **exotérmica**, con los productos por debajo de los reactivos.
+   El `0` es el nivel de los reactivos y sobre él se dibuja el eje.
+
+   ```js
+   curve: (x) => 4 * x * (1 - x) + 0.4 * x   // endotérmica
+   curve: (x) => 4 * x * (1 - x)             // isoenergética
+   curve: (x) => 4 * x * (1 - x) - 0.5 * x   // exotérmica
+   ```
+
+   En `peaks`, declará la `x` de cada estado de transición (o intermediario,
+   con `below: true`) donde la curva realmente tiene su máximo o su mínimo;
+   si la declarás lejos del ápice, la etiqueta queda desalineada.
+
+   La leyenda muestra por defecto tres ítems universales (par del
+   nucleófilo/base, par del grupo saliente, enlace σ). Las reacciones de
+   **adición** no tienen grupo saliente, así que deben poner
+   `universalLegend: false` y describir sus propios ítems con
+   `extraLegend`; si no, la leyenda afirmaría que hay un grupo saliente en un
+   mecanismo donde nada se va.
 4. Registrarla en `src/reactions/index.ts`, agregándola al arreglo
    `REACTIONS`. Aparece automáticamente en la pantalla inicial y en las
    pestañas del simulador — el resto de la app es genérico y no necesita
