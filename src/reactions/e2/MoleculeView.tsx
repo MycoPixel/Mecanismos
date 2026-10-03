@@ -87,6 +87,13 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const baseVis = smoothstep(clamp((t - 0.16) / 0.14, 0, 1));
   const baseChargeOpacity = baseVis * (1 - smoothstep(clamp((t - 0.5) / 0.08, 0, 1)));
 
+  // Pares libres de la base. El que hace el ataque va del lado que mira al Hβ,
+  // justo donde arranca la primera flecha, y se apaga cuando el H lo consume.
+  // Los otros dos son fijos. Ojo: LonePair toma dx/dy como vector de
+  // desplazamiento desde el átomo (hace cx+dx), no como dirección normalizada.
+  const ATTACK_LP_OFFSET = { x: -10, y: -18 }; // hacia el Hβ, por encima
+  const attackLPOpacity = baseVis * (1 - grabProg);
+
   // Una vez atrapado, el H viaja con la base: se mantiene a CONTACT_GAP sobre
   // la misma recta, tomando como referencia la posición actual de la base. Si
   // el H se quedara clavado en Hfinal, al retirarse la base dejaría un enlace
@@ -232,6 +239,11 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       <text x={Brx + 30} y={Bry - 20} fontFamily="JetBrains Mono" fontWeight={600} fontSize={16} fill="var(--e-out)" opacity={brChargeOpacity}>
         –
       </text>
+
+      {/* pares libres de la base: el que ataca, más los dos fijos */}
+      <LonePair cx={Bx} cy={By} dx={ATTACK_LP_OFFSET.x} dy={ATTACK_LP_OFFSET.y} color="var(--e-in)" opacity={attackLPOpacity} />
+      <LonePair cx={Bx} cy={By} dx={0} dy={27} color="var(--e-in)" opacity={baseVis} />
+      <LonePair cx={Bx} cy={By} dx={29} dy={0} color="var(--e-in)" opacity={baseVis} />
 
       {/* base genérica :B, se detiene en el punto de encuentro, no entra a la molécula */}
       <circle cx={Bx} cy={By} r={17} fill="var(--base)" stroke="var(--base-stroke)" strokeWidth={2} opacity={baseVis} />

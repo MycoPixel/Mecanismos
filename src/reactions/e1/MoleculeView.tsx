@@ -100,9 +100,11 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const HstayA = { x: betaC.x + H_STAY_A_LOCAL.dx, y: betaC.y + H_STAY_A_LOCAL.dy };
   const HstayB = { x: betaC.x + H_STAY_B_LOCAL.dx, y: betaC.y + H_STAY_B_LOCAL.dy };
 
-  // la base se acerca hasta quedar justo AL LADO del H (no encima), dejando
-  // un hueco (GRAB_GAP) para que el H siga viéndose una vez "agarrado".
-  const GRAB_GAP = 34;
+  // La base se acerca hasta quedar AL LADO del H, no encima. El H mide r=10 y
+  // la base r=17, así que con los centros a GRAB_GAP < 27 el borro de la base
+  // se lo come entero. 29 los deja tangentes: se ven las dos esferas pegadas
+  // por el enlace, como el final de E2 (CONTACT_GAP = 17 + 10 = 27).
+  const GRAB_GAP = 29;
   const toBaseX = BASE_FAR.x - HleaveOrigin.x;
   const toBaseY = BASE_FAR.y - HleaveOrigin.y;
   const toBaseLen = Math.hypot(toBaseX, toBaseY) || 1;
@@ -122,13 +124,21 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const baseVis = smoothstep((t - 0.5) / 0.12);
   const baseChargeOpacity = baseVis * (1 - smoothstep((t - 0.86) / 0.1));
 
-  // el H no se mueve mientras la base se acerca; recién cuando esta llega (grabProg)
-  // se despega del carbono y pasa a viajar pegado al borde de la base más
-  // cercano a su posición original — así el H nunca queda tapado por la base.
-  const hAttachOffset = { dx: -ux * 13, dy: -uy * 13 };
+  // Pares libres de la base. El que hace el ataque va del lado que mira al Hβ,
+  // justo donde arranca la flecha base→Hβ, y se apaga cuando el H lo consume
+  // (al formar el enlace B–H ese par ya no es libre). Los otros dos son fijos.
+  // Ojo: LonePair toma dx/dy como vector de desplazamiento desde el átomo
+  // (hace cx+dx), no como dirección normalizada.
+  const ATTACK_LP_OFFSET = { x: -10, y: -18 }; // hacia el Hβ, por encima
+  const attackLPOpacity = baseVis * (1 - grabProg);
+
+  // El H no se mueve mientras la base se acerca; recién cuando esta llega
+  // (grabProg) se despega del carbono y viaja con ella. El offset lo mantiene a
+  // GRAB_GAP del centro de la base, no pegado a su borde: si se pegara al borde,
+  // los círculos se solaparían y el H quedaría tapado al alejarse la base.
   const Hcur = {
-    x: lerp(HleaveOrigin.x, Bx + hAttachOffset.dx, grabProg),
-    y: lerp(HleaveOrigin.y, By + hAttachOffset.dy, grabProg),
+    x: lerp(HleaveOrigin.x, Bx - ux * GRAB_GAP, grabProg),
+    y: lerp(HleaveOrigin.y, By - uy * GRAB_GAP, grabProg),
   };
   const sigmaCHOpacity = 1 - grabProg;
   const baseHBondOpacity = grabProg;
@@ -140,6 +150,19 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const elimWindow: [number, number] = [0.78, 0.9];
   const elimProg = clamp((t - elimWindow[0]) / (elimWindow[1] - elimWindow[0]), 0, 1);
   const showElimArrow = t >= elimWindow[0] && t < 0.96;
+
+  // La OTRA flecha de la eliminación: el par libre de la base ataca al Hβ. Sin
+  // esta, E1 mostraba solo el C–H → π y la base no hacía nada visible, aunque
+  // el paso sea justamente "la base retira un hidrógeno". Comparte la ventana
+  // con la del enlace porque las dos van juntas.
+  // La cabeza apunta a la posición ORIGINAL del H sobre el carbono, no a Hcur:
+  // si siguiera al H en su viaje hacia la base, la flecha se encogería hasta
+  // desaparecer justo cuando el H queda unido a la base. La cola usa stage1 (la
+  // base antes de retirarse) y no Bx: si siguiera a la base mientras se aleja
+  // con el H, la flecha se estiraría a lo largo de todo el resto del paso.
+  const baseAttackTail = { x: stage1.x - 8, y: stage1.y - 14 };
+  const baseAttackHead = { x: HleaveOrigin.x + 8, y: HleaveOrigin.y - 10 };
+  const showBaseArrow = t >= elimWindow[0] && t < 0.96;
 
   // perpendicular al eje C–betaC, para la segunda línea del doble enlace
   const dirX = betaC.x - C.x;
@@ -208,6 +231,19 @@ export function MoleculeView({ t }: MoleculeViewProps) {
         />
       )}
 
+      {showBaseArrow && (
+        <CurvedArrow
+          p0={baseAttackTail}
+          p1={{
+            x: (baseAttackTail.x + baseAttackHead.x) / 2,
+            y: Math.min(baseAttackTail.y, baseAttackHead.y) - 30,
+          }}
+          p2={baseAttackHead}
+          progress={elimProg}
+          color="var(--e-in)"
+        />
+      )}
+
       {/* átomos */}
       <circle cx={C.x} cy={C.y} r={20} fill="var(--carbon)" stroke="var(--carbon-stroke)" strokeWidth={2} />
       <text x={C.x} y={C.y} dy={5} textAnchor="middle" fill="#0A0D14" fontFamily="Inter" fontWeight={600} fontSize={15}>
@@ -245,6 +281,11 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       <text x={Brx + 30} y={Bry - 20} fontFamily="JetBrains Mono" fontWeight={600} fontSize={16} fill="var(--e-out)" opacity={brChargeOpacity}>
         –
       </text>
+
+      {/* pares libres de la base: el que ataca, más los dos fijos */}
+      <LonePair cx={Bx} cy={By} dx={ATTACK_LP_OFFSET.x} dy={ATTACK_LP_OFFSET.y} color="var(--e-in)" opacity={attackLPOpacity} />
+      <LonePair cx={Bx} cy={By} dx={0} dy={27} color="var(--e-in)" opacity={baseVis} />
+      <LonePair cx={Bx} cy={By} dx={29} dy={0} color="var(--e-in)" opacity={baseVis} />
 
       {/* base genérica :B, se detiene en el punto de encuentro, no entra a la molécula */}
       <circle cx={Bx} cy={By} r={17} fill="var(--base)" stroke="var(--base-stroke)" strokeWidth={2} opacity={baseVis} />
