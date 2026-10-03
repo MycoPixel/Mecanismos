@@ -12,7 +12,12 @@ const DURATION_MS = 7000;
 export function usePlayback(speedFactor?: (t: number) => number) {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const rafRef = useRef<number | null>(null);
+  // Un handle de rAF por bucle. Compartiendo uno, un tween y la reproducción
+  // automática se pisan: el que se registra último roba el handle y el `stop()`
+  // posterior cancela el bucle equivocado, dejando el otro corriendo para
+  // siempre (t sigue avanzando después de pausar).
+  const playRafRef = useRef<number | null>(null);
+  const tweenRafRef = useRef<number | null>(null);
   const lastTsRef = useRef<number | null>(null);
   const speedRef = useRef(speedFactor);
   const tRef = useRef(0);
@@ -39,14 +44,31 @@ export function usePlayback(speedFactor?: (t: number) => number) {
   const stop = useCallback(() => {
     setPlaying(false);
     lastTsRef.current = null;
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    if (playRafRef.current !== null) {
+      cancelAnimationFrame(playRafRef.current);
+      playRafRef.current = null;
+    }
+    if (tweenRafRef.current !== null) {
+      cancelAnimationFrame(tweenRafRef.current);
+      tweenRafRef.current = null;
+    }
+  }, []);
+
+  // Un scrub manual o un play/pause tienen que ganar sobre un tween en curso:
+  // si no, el tween sigue escribiendo t después de que el usuario tomó el control.
+  const cancelTween = useCallback(() => {
+    if (tweenRafRef.current !== null) {
+      cancelAnimationFrame(tweenRafRef.current);
+      tweenRafRef.current = null;
+    }
   }, []);
 
   const play = useCallback(() => {
+    cancelTween();
     // si terminó, reiniciar desde el principio
     if (tRef.current >= 0.999) setTValue(0);
     setPlaying(true);
-  }, [setTValue]);
+  }, [cancelTween, setTValue]);
 
   const reset = useCallback(() => {
     stop();
@@ -55,9 +77,10 @@ export function usePlayback(speedFactor?: (t: number) => number) {
 
   const seek = useCallback(
     (value: number) => {
+      cancelTween();
       setTValue(clamp(value, 0, 1));
     },
-    [setTValue],
+    [cancelTween, setTValue],
   );
 
   const tweenTo = useCallback(
@@ -73,9 +96,9 @@ export function usePlayback(speedFactor?: (t: number) => number) {
       const step = (now: number) => {
         const f = clamp((now - start) / dur, 0, 1);
         setTValue(lerp(from, target, smoothstep(f)));
-        if (f < 1) rafRef.current = requestAnimationFrame(step);
+        if (f < 1) tweenRafRef.current = requestAnimationFrame(step);
       };
-      rafRef.current = requestAnimationFrame(step);
+      tweenRafRef.current = requestAnimationFrame(step);
     },
     [reduceMotion, stop, setTValue],
   );
@@ -94,11 +117,14 @@ export function usePlayback(speedFactor?: (t: number) => number) {
       // updater de setState: los updaters tienen que ser puros y en
       // StrictMode se invocan dos veces
       if (next >= 0.999) setPlaying(false);
-      rafRef.current = requestAnimationFrame(loop);
+      playRafRef.current = requestAnimationFrame(loop);
     };
-    rafRef.current = requestAnimationFrame(loop);
+    playRafRef.current = requestAnimationFrame(loop);
     return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (playRafRef.current !== null) {
+        cancelAnimationFrame(playRafRef.current);
+        playRafRef.current = null;
+      }
       lastTsRef.current = null;
     };
   }, [playing, setTValue]);
