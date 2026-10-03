@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { EnergyDiagram } from './engine/EnergyDiagram';
 import { usePlayback } from './engine/usePlayback';
 import { useTheme } from './engine/useTheme';
@@ -39,6 +39,48 @@ export default function App() {
     reset();
     setScreen('home');
   }
+
+  // Índice del paso activo: el último cuyo t ya se alcanzó.
+  const stepIndex = active.steps.reduce((acc, s, i) => (t >= s.t - 0.001 ? i : acc), 0);
+
+  // useCallback para que el listener de teclado no se re-suscriba en cada
+  // frame: `t` cambia ~60 veces por segundo durante la reproducción.
+  const stepBy = useCallback(
+    (dir: -1 | 1) => {
+      const next = Math.min(active.steps.length - 1, Math.max(0, stepIndex + dir));
+      tweenTo(active.steps[next].t);
+    },
+    [active.steps, stepIndex, tweenTo],
+  );
+
+  // Atajos de teclado para presentar sin ratón. Se ignoran cuando el foco está
+  // en un campo o botón, para no secuestrar la navegación por tabulador ni
+  //Teclear sobre un botón que ya responde a Enter/Espacio.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const el = document.activeElement;
+      if (el && el !== document.body) {
+        const tag = el.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el as HTMLElement).isContentEditable) {
+          return;
+        }
+        if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+      }
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (playing) stop();
+        else play();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepBy(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepBy(-1);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [playing, play, stop, stepBy]);
 
   const MoleculeView = active.MoleculeView;
   const badge = active.badge?.(t);
@@ -123,8 +165,12 @@ export default function App() {
               onPlayPause={() => (playing ? stop() : play())}
               onReset={reset}
               onSeek={seek}
+              onStep={stepBy}
+              canStepBack={stepIndex > 0}
+              canStepFwd={stepIndex < active.steps.length - 1}
               lang={lang}
             />
+            <p className="kbd-hint">{tr('stepNavHint', lang)}</p>
             <DescriptionPanel steps={active.steps} t={t} badge={badge} lang={lang} />
           </div>
         </>

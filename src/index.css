@@ -251,6 +251,21 @@ button.action {
 button.action:hover { border-color: var(--e-in); }
 button.primary { background: var(--e-in); color: #04241F; border-color: var(--e-in); }
 button.primary:hover { background: #6FE9D2; }
+/* foco visible: sin esto, navegar con teclado no muestra dónde estás */
+button:focus-visible, input:focus-visible, .step-btn:focus-visible, .tab-btn:focus-visible {
+  outline: 2px solid var(--e-in);
+  outline-offset: 2px;
+}
+button.action:disabled { opacity: .4; cursor: default; }
+button.action:disabled:hover { border-color: var(--panel-border); }
+.btn-gap { flex: 1; }
+.kbd-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: .04em;
+  color: var(--text-dim);
+  margin: 10px 0 0;
+}
 
 .desc-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--panel-border); min-height: 56px; }
 .desc-step {

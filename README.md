@@ -35,6 +35,21 @@ leyenda extra) vive en `LocalizedText` — un objeto `{ en: '...', es: '...' }`
 — ver `src/engine/types.ts`. El texto fijo de la UI (botones, leyenda
 genérica, etc.) vive en `src/i18n/strings.ts`.
 
+## Atajos de teclado
+
+Para presentar sin ratón:
+
+| Tecla | Acción |
+| --- | --- |
+| `Espacio` | Reproduce o pausa |
+| `→` | Paso siguiente |
+| `←` | Paso anterior |
+
+Se ignoran cuando el foco está en el slider o en un botón, para no
+secuestrar la navegación por tabulador. El texto visible de la descripción
+tiene `aria-live="polite"`, así que un lector de pantalla anuncia el paso
+actual al cambiar.
+
 ## Requisitos
 
 - Node.js 20 o superior

@@ -18,6 +18,12 @@ export function DescriptionPanel({ steps, t, badge, lang }: DescriptionPanelProp
     }
   });
 
+  const desc = active.desc[lang];
+
+  // Una sola región aria-live para el paso actual. Va aparte del texto visible
+  // para que un lector de pantalla anuncie "Paso 3 de 5. Carbocation…" al cambiar
+  // de paso, en vez de leerlo en silencio. Con aria-live="polite" no interrumpe
+  // si el usuario está leyendo otra cosa.
   return (
     <div className="desc-box">
       <p className="desc-step">
@@ -26,7 +32,9 @@ export function DescriptionPanel({ steps, t, badge, lang }: DescriptionPanelProp
             en mayúsculas "Hβ" se convierte en "HΒ", que se lee como "HB" */}
         <span className="desc-step-label">{active.label[lang]}</span>
       </p>
-      <p className="desc-text">{active.desc[lang]}</p>
+      <p className="desc-text" aria-live="polite">
+        {desc}
+      </p>
       {badge && <span className={`badge${badge.visible ? ' show' : ''}`}>{badge.text[lang]}</span>}
     </div>
   );
