@@ -30,8 +30,8 @@ export const snar: ReactionModule = {
       t: 0.2,
       label: { en: 'Addition to the ring', es: 'Adición al anillo' },
       desc: {
-        en: 'The hydroxide lone pair attacks the ring carbon that carries the bromine. Note where it comes from: from the face of the ring, not from behind the C–Br bond. This is the defining step of SNAr.',
-        es: 'El par libre del hidróxido ataca al carbono del anillo que lleva el bromo. Fíjate de dónde viene: desde la cara del anillo, no por detrás del enlace C–Br. Este es el paso que define al SNAr.',
+        en: 'Two arrows move together here. The hydroxide lone pair attacks the ring carbon that carries the bromine — note where it comes from: from the face of the ring, not from behind the C–Br bond. And because that carbon now has four bonds, the π electrons of the adjacent C=C slide onto the neighbouring carbon. That second arrow is where the negative charge comes from.',
+        es: 'Acá se mueven dos flechas a la vez. El par libre del hidróxido ataca al carbono del anillo que lleva el bromo — fijate de dónde viene: desde la cara del anillo, no por detrás del enlace C–Br. Y como ese carbono ya tiene cuatro enlaces, los electrones π del C=C vecino se deslizan hasta el carbono de al lado. Esa segunda flecha es de dónde sale la carga negativa.',
       },
     },
     {

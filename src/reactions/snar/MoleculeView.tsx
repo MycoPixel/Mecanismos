@@ -59,6 +59,15 @@ const NUC_CONTACT = { x: V.E.x + 68, y: V.E.y - 68 };
 // flecha de adición ni el par libre que la origina.
 const NUC_H_OFFSET = { x: -34, y: -22 };
 
+// Dónde queda el O cuando ya está unido al carbono ipso: sobre la MISMA
+// recta por la que llegó, pero a un enlace de distancia (r_C + r_O ≈ 40), no
+// encima del carbono. Si el O se posa en P.E se lee como si fuera parte del
+// anillo, y además taparía el carbono.
+// 62 y no 40: el enlace C–O tiene que verse con aire entre los dos círculos
+// (20 + 19 = 39 de radios), así que el O se va un poco más lejos del carbono.
+const PHENOL_OFFSET = { x: 0.707, y: -0.707 };
+const PHENOL_DIST = 62;
+
 export function MoleculeView({ t }: MoleculeViewProps) {
   // ---- fase 1: adición ----
   const approachProg = smoothstep(clamp((t - 0.06) / 0.4, 0, 1)); // 0.06 → 0.46
@@ -72,10 +81,12 @@ export function MoleculeView({ t }: MoleculeViewProps) {
     E: { x: V.E.x + sp3 * 10, y: V.E.y },
   };
 
-  // El enlace E–SE (y sólo ese) se rompe al adicionar y se rearma al eliminar.
+  // En la arista E–SE desaparece SÓLO la segunda línea del enlace doble (el π),
+  // nunca el enlace σ. Antes el grupo entero se apagaba y el carbono ipso
+  // parecía perder un enlace.
   const doubleLoss = smoothstep(clamp((t - 0.46) / 0.12, 0, 1));
   const doubleBack = smoothstep(clamp((t - 0.86) / 0.14, 0, 1));
-  const brokenDoubleOpacity = clamp(1 - doubleLoss + doubleBack, 0, 1);
+  const piOnlyOpacity = clamp(1 - doubleLoss + doubleBack, 0, 1);
 
   // El anión se deslocaliza por el anillo (orto y para) y de ahí al NO2. Se
   // dibuja en el orto SE, el más cercano al carbono ipso para que la flecha de
@@ -90,7 +101,11 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   // ---- nucleófilo ----
   const nucX = lerp(NUC_FAR.x, NUC_CONTACT.x, approachProg);
   const nucY = lerp(NUC_FAR.y, NUC_CONTACT.y, approachProg);
-  const Opos = { x: lerp(nucX, P.E.x, addProg), y: lerp(nucY, P.E.y, addProg) };
+  // Al terminar la adición el O se va a un punto a un enlace de distancia del
+  // carbono, sobre la recta de aproximación.
+  const phenolX = P.E.x + PHENOL_OFFSET.x * PHENOL_DIST;
+  const phenolY = P.E.y + PHENOL_OFFSET.y * PHENOL_DIST;
+  const Opos = { x: lerp(nucX, phenolX, addProg), y: lerp(nucY, phenolY, addProg) };
   const Hpos = {
     x: Opos.x + NUC_H_OFFSET.x * (0.6 + 0.4 * approachProg),
     y: Opos.y + NUC_H_OFFSET.y * (0.6 + 0.4 * approachProg),
@@ -121,15 +136,34 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const showAddArrow = t >= addWindow[0] && t < 0.62;
   const toE = { x: P.E.x - Opos.x, y: P.E.y - Opos.y };
   const toELen = Math.hypot(toE.x, toE.y) || 1;
+  // dirección hacia afuera del anillo desde SE, usada por la flecha del π y
+  // por el par libre del carbono aniónico
+  const seOutBase = { x: P.SE.x - RING_C.x, y: P.SE.y - RING_C.y };
+  const seOutBaseLen = Math.hypot(seOutBase.x, seOutBase.y) || 1;
   const addTail = { x: Opos.x + (toE.x / toELen) * 26, y: Opos.y + (toE.y / toELen) * 26 };
   const addHead = { x: P.E.x - (toE.x / toELen) * 26, y: P.E.y - (toE.y / toELen) * 26 };
+
+  // 1b) adición, segunda flecha: el π del enlace E–SE cae sobre el carbono SE.
+  // Cuando el O⁻ se une al carbono ipso, ese enlace no puede seguir siendo
+  // doble: sus dos electrones tienen que ir al carbono vecino, y por eso SE
+  // queda como anión. Es la mitad de la flecha que hace la carga negativa, y
+  // es la inversa exacta de la flecha de eliminación de más abajo.
+  const addPiMid = { x: (P.E.x + P.SE.x) / 2, y: (P.E.y + P.SE.y) / 2 };
+  // Perpendicular a la arista E–SE, apuntando hacia AFUERA del anillo.
+  // La dirección "hacia afuera" NO es la de seOutBase (que va del centro al
+  // carbono SE): hay que tomar la perpendicular a esa y elegir la que
+  // apunta en el mismo sentido que el radio en el punto medio del enlace.
+  // Con el signo-equivocado el arco se abría hacia adentro del anillo.
+  const addPiPerp = { x: seOutBase.y / seOutBaseLen, y: -seOutBase.x / seOutBaseLen };
+  const addPiTail = { x: addPiMid.x + addPiPerp.x * 13, y: addPiMid.y + addPiPerp.y * 13 };
+  const addPiHead = { x: P.SE.x + (seOutBase.x / seOutBaseLen) * 21, y: P.SE.y + (seOutBase.y / seOutBaseLen) * 21 };
 
   // 2) eliminación: el par del carbono aniónico rearma el enlace π E–SE
   const elimWindow: [number, number] = [0.64, 0.86];
   const elimProg = clamp((t - elimWindow[0]) / (elimWindow[1] - elimWindow[0]), 0, 1);
   const showElimArrow = t >= elimWindow[0] && t < 0.9;
-  const seOut = { x: P.SE.x - RING_C.x, y: P.SE.y - RING_C.y };
-  const seOutLen = Math.hypot(seOut.x, seOut.y) || 1;
+  const seOut = seOutBase;
+  const seOutLen = seOutBaseLen;
   const anionTail = {
     x: P.SE.x + (seOut.x / seOutLen) * 28,
     y: P.SE.y + (seOut.y / seOutLen) * 28,
@@ -141,26 +175,34 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const piHead = { x: piMid.x + piPerp.x * 15, y: piMid.y + piPerp.y * 15 };
 
   // 3) eliminación: enlace C–Br → Br
-  const brBondMid = { x: (P.E.x + BR_NEAR.x) / 2, y: (P.E.y + BR_NEAR.y) / 2 };
-  const cbrTail = { x: brBondMid.x, y: brBondMid.y - 18 };
-  const cbrHead = { x: BR_NEAR.x - 24, y: BR_NEAR.y - 20 };
+  // La cola va SOBRE el enlace σ C–Br (su tercio izquierdo), no junto al
+  // carbono: los electrones que se van son los del enlace, igual que en SN2.
+  // El enlace corre de P.E.x+r_C hasta Br−r_Br, así que el tercio izquierdo
+  // cae justo dentro de la línea y no sobre el carbono.
+  // Va POR DEBAJO del enlace (y > P.E.y): el OH del producto queda arriba a
+  // la derecha y, con la flecha por arriba, el O tapaba el arranque.
+  const cbrSpanA = P.E.x + 20;
+  const cbrSpanB = BR_NEAR.x - 22;
+  const cbrTail = { x: cbrSpanA + (cbrSpanB - cbrSpanA) * 0.3, y: P.E.y + 16 };
+  const cbrHead = { x: BR_NEAR.x - 26, y: BR_NEAR.y + 22 };
 
   return (
     <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
       <g transform="scale(1.35)">
       {/* aristas del anillo */}
       {EDGES.map(([a, b]) => {
-        const isDouble = AROMATIC_DOUBLE.has(edgeKey(a, b));
-        const op = edgeKey(a, b) === BROKEN_DOUBLE ? brokenDoubleOpacity : 1;
-        // la segunda línea del doble se dibuja más corta, hacia el interior del
-        // anillo; si no, los círculos de los carbonos la tapan
+        const key = edgeKey(a, b);
+        const isDouble = AROMATIC_DOUBLE.has(key);
+        const breaks = key === BROKEN_DOUBLE;
         const dx = P[b].x - P[a].x;
         const dy = P[b].y - P[a].y;
         const shrink = 0.2;
         const inner = 0.16;
         return (
-          <g key={`${a}-${b}`} opacity={op}>
+          <g key={key}>
+            {/* el enlace σ nunca se apaga */}
             <line x1={P[a].x} y1={P[a].y} x2={P[b].x} y2={P[b].y} stroke="var(--bond)" strokeWidth={3} />
+            {/* sólo la línea π interior se rompe; el σ de arriba no */}
             {isDouble && (
               <line
                 x1={P[a].x + dx * shrink + (RING_C.x - P[a].x) * inner}
@@ -169,6 +211,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
                 y2={P[b].y - dy * shrink + (RING_C.y - P[b].y) * inner}
                 stroke="var(--bond)"
                 strokeWidth={3}
+                opacity={breaks ? piOnlyOpacity : 1}
               />
             )}
           </g>
@@ -217,9 +260,12 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       <LonePair cx={Brx} cy={BR_NEAR.y} dx={0} dy={32} color="var(--e-out)" opacity={1} />
       <LonePair cx={Brx} cy={BR_NEAR.y} dx={34} dy={0} color="var(--e-out)" opacity={1} />
       <LonePair cx={Brx} cy={BR_NEAR.y} dx={-34} dy={0} color="var(--e-out)" opacity={brChargeOpacity} />
-      {/* nitro: un O con carga negativa (forma de resonancia habitual) */}
+      {/* nitro: el O con enlace simple lleva carga negativa y TRES pares libres;
+          el O con enlace doble lleva DOS. Con dos, el negativo parecía tener
+          la valencia mal. */}
       <LonePair cx={NO_B.x} cy={NO_B.y} dx={0} dy={30} color="var(--e-in)" opacity={1} />
       <LonePair cx={NO_B.x} cy={NO_B.y} dx={-30} dy={0} color="var(--e-in)" opacity={1} />
+      <LonePair cx={NO_B.x} cy={NO_B.y} dx={30} dy={0} color="var(--e-in)" opacity={1} />
       <LonePair cx={NO_A.x} cy={NO_A.y} dx={0} dy={-30} color="var(--e-in)" opacity={1} />
       <LonePair cx={NO_A.x} cy={NO_A.y} dx={30} dy={0} color="var(--e-in)" opacity={1} />
       {/* nucleófilo: el que ataca + los otros dos */}
@@ -245,16 +291,31 @@ export function MoleculeView({ t }: MoleculeViewProps) {
 
       {/* flechas */}
       {showAddArrow && (
-        <CurvedArrow
-          p0={addTail}
-          p1={{
-            x: (addTail.x + addHead.x) / 2 + (toE.y / toELen) * 34,
-            y: (addTail.y + addHead.y) / 2 - (toE.x / toELen) * 34,
-          }}
-          p2={addHead}
-          progress={addArrowProg}
-          color="var(--e-in)"
-        />
+        <>
+          <CurvedArrow
+            p0={addTail}
+            p1={{
+              x: (addTail.x + addHead.x) / 2 + (toE.y / toELen) * 34,
+              y: (addTail.y + addHead.y) / 2 - (toE.x / toELen) * 34,
+            }}
+            p2={addHead}
+            progress={addArrowProg}
+            color="var(--e-in)"
+          />
+          {/* el π del E–SE cae sobre SE: así nace la carga del anión.
+              El control va bien afuera del anillo para que el arco se curva
+              por fuera y no roce los carbonos. */}
+          <CurvedArrow
+            p0={addPiTail}
+            p1={{
+              x: (addPiTail.x + addPiHead.x) / 2 + addPiPerp.x * 58,
+              y: (addPiTail.y + addPiHead.y) / 2 + addPiPerp.y * 58,
+            }}
+            p2={addPiHead}
+            progress={addArrowProg}
+            color="var(--e-in)"
+          />
+        </>
       )}
       {showElimArrow && (
         <>
@@ -270,7 +331,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
           />
           <CurvedArrow
             p0={cbrTail}
-            p1={{ x: (cbrTail.x + cbrHead.x) / 2, y: Math.min(cbrTail.y, cbrHead.y) - 40 }}
+            p1={{ x: (cbrTail.x + cbrHead.x) / 2, y: Math.max(cbrTail.y, cbrHead.y) + 40 }}
             p2={cbrHead}
             progress={elimProg}
             color="var(--e-out)"
@@ -316,11 +377,22 @@ export function MoleculeView({ t }: MoleculeViewProps) {
         –
       </text>
 
-      {/* hidrógenos del anillo */}
-      {ringH.map((p, i) => (
-        <g key={H_AT[i]} opacity={1}>
-          <circle cx={p.x} cy={p.y} r={10} fill="var(--hydrogen)" stroke="var(--hydrogen-stroke)" strokeWidth={1.5} />
-          <text x={p.x} y={p.y} dy={3.5} textAnchor="middle" fill="#1A1A16" fontFamily="Inter" fontWeight={600} fontSize={9}>
+      {/* enlaces C–H del anillo, y los hidrógenos.
+          Los enlaces arrancan en el BORDE del círculo del carbono, no en su
+          centro: si nacieran en el centro, la línea se dibujaría por debajo
+          de la letra y parecería salir de la etiqueta. */}
+      {H_AT.map((k, i) => (
+        <g key={k}>
+          <line
+            x1={P[k].x + (ringH[i].x - P[k].x) * (16 / 95)}
+            y1={P[k].y + (ringH[i].y - P[k].y) * (16 / 95)}
+            x2={ringH[i].x}
+            y2={ringH[i].y}
+            stroke="var(--bond)"
+            strokeWidth={2.5}
+          />
+          <circle cx={ringH[i].x} cy={ringH[i].y} r={10} fill="var(--hydrogen)" stroke="var(--hydrogen-stroke)" strokeWidth={1.5} />
+          <text x={ringH[i].x} y={ringH[i].y} dy={3.5} textAnchor="middle" fill="#1A1A16" fontFamily="Inter" fontWeight={600} fontSize={9}>
             H
           </text>
         </g>
