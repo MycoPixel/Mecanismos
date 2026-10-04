@@ -128,6 +128,31 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const deprotProg = clamp((t - deprotWindow[0]) / (deprotWindow[1] - deprotWindow[0]), 0, 1);
   const showDeprotArrow = t >= deprotWindow[0] && t < 0.54;
 
+  // 1b) Los DOS electrones del enlace Cα–H se quedan en el carbono α: por eso
+  //     queda con carga negativa. Esta flecha es la que muestra de dónde sale el
+  //     par libre del enolato; sin ella la desprotonación parece que el H se
+  //     evaporó y que el par apareció de la nada.
+  //     La cola va SOBRE el enlace (no sobre el átomo de H): los electrones que
+  //     viajan son los del enlace σ. La perpendicular se deriva de H_UX/H_UY, que
+  //     ya son la dirección de ese enlace, así que el desplazamiento de 14 px se
+  //     mantiene pegado al enlace aunque el H se mueva.
+  const chTail = {
+    x: (C3.x + hLeaveOrigin.x) / 2 - H_UY * 14,
+    y: (C3.y + hLeaveOrigin.y) / 2 + H_UX * 14,
+  };
+  const chHead = { x: C3.x, y: C3.y - 30 }; // justo debajo del par libre
+  const chDx = chHead.x - chTail.x;
+  const chDy = chHead.y - chTail.y;
+  const chLen = Math.hypot(chDx, chDy) || 1;
+  // El arco tiene que pasar por la derecha del carbono α. Con un arco chico
+  // rozaba el círculo del átomo (2 px de clearance, se veía la flecha pegada al
+  // C); 38 px lo deja a 8 px del borde y todavía a 17 px de la otra flecha.
+  const chBow = clamp(chLen * 0.64, 30, 40);
+  const chP1 = {
+    x: (chTail.x + chHead.x) / 2 + (-chDy / chLen) * chBow,
+    y: (chTail.y + chHead.y) / 2 + (chDx / chLen) * chBow,
+  };
+
   // 2) el par del carbono α entra al enlace Cα–Cβ para formar el π. Arranca
   //    exactamente en el par libre (que está arriba del C3) y termina en el enlace.
   const piTail = { x: C3.x, y: C3.y - 38 };
@@ -187,8 +212,24 @@ export function MoleculeView({ t }: MoleculeViewProps) {
           El enlace baja hacia el C, así que los pares van arriba y a los lados. */}
       <LonePair cx={O2.x} cy={O2.y} dx={-26} dy={-15} color="var(--e-in)" opacity={1} />
       <LonePair cx={O2.x} cy={O2.y} dx={26} dy={-15} color="var(--e-in)" opacity={1} />
-      {/* enolato: el par libre en el carbono α es la carga negativa */}
+      {/* Enolato: par libre + carga negativa explícita en el carbono α. El par
+          solo no alcanza —un par suelto sobre un carbono de tres enlaces se
+          puede leer como un carbeno neutro—, y en un E1cb la carga del
+          intermediario es justamente lo que hay que ver. Va arriba a la
+          izquierda, junto al par y lejos del enlace C2–C3 (que está en y=230)
+          y del H que se va; no hay hueco para una carga sobre ese enlace. */}
       <LonePair cx={C3.x} cy={C3.y} dx={0} dy={-34} color="var(--e-in)" opacity={enolateCharge} />
+      <text
+        x={C3.x - 26}
+        y={C3.y - 26}
+        fontFamily="JetBrains Mono"
+        fontWeight={600}
+        fontSize={16}
+        fill="var(--e-in)"
+        opacity={enolateCharge}
+      >
+        –
+      </text>
       {/* bromo: 3 pares mientras está unido, 4 cuando sale como Br⁻ */}
       <LonePair cx={Brx} cy={Bry} dx={0} dy={-32} color="var(--e-out)" opacity={1} />
       <LonePair cx={Brx} cy={Bry} dx={0} dy={32} color="var(--e-out)" opacity={1} />
@@ -203,7 +244,11 @@ export function MoleculeView({ t }: MoleculeViewProps) {
 
       {/* flechas */}
       {showDeprotArrow && (
-        <CurvedArrow p0={a1tail} p1={a1p1} p2={a1head} progress={deprotProg} color="var(--e-in)" />
+        <>
+          <CurvedArrow p0={a1tail} p1={a1p1} p2={a1head} progress={deprotProg} color="var(--e-in)" />
+          {/* enlace Cα–H → carbono α: los dos electrones se quedan ahí y nace el enolato */}
+          <CurvedArrow p0={chTail} p1={chP1} p2={chHead} progress={deprotProg} color="var(--e-in)" />
+        </>
       )}
       {showElimArrow && (
         <>

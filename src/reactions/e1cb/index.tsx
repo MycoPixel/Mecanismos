@@ -30,16 +30,16 @@ export const e1cb: ReactionModule = {
       t: 0.14,
       label: { en: 'The base takes the acidic H', es: 'La base toma el H ácido' },
       desc: {
-        en: 'The base removes the hydrogen on the carbon next to the carbonyl. Note that this is the same hydrogen an E2 would have taken — but here it leaves in its own step, before anything else happens. Deprotonation of an acidic proton is fast and reversible, and no carbocation is involved at any point.',
-        es: 'La base quita el hidrógeno del carbono junto al carbonilo. Ojo: es el mismo hidrógeno que habría arrancado un E2 — pero acá sale en su propio paso, antes que cualquier otra cosa. La desprotonación de un protón ácido es rápida y reversible, y en ningún momento interviene un carbocatión.',
+        en: 'The base removes the hydrogen on the carbon next to the carbonyl. Watch where the electrons go: the pair in the C–H bond stays behind on that carbon, which is what leaves it carrying a negative charge — a lone pair and a minus sign on the same atom. That is not a carbocation; nothing positive ever appears here. Note also that this is the same hydrogen an E2 would have taken, but here it leaves in its own step, before anything else happens. Deprotonation of an acidic proton is fast and reversible.',
+        es: 'La base quita el hidrógeno del carbono junto al carbonilo. Fijate dónde quedan los electrones: el par del enlace C–H se queda en ese carbono, y por eso queda con carga negativa — un par libre y un signo menos sobre el mismo átomo. Esto no es un carbocatión: acá nunca aparece nada positivo. Ojo también que es el mismo hidrógeno que habría arrancado un E2, pero acá sale en su propio paso, antes que cualquier otra cosa. La desprotonación de un protón ácido es rápida y reversible.',
       },
     },
     {
       t: 0.5,
       label: { en: 'Enolate intermediate', es: 'Intermediario enolato' },
       desc: {
-        en: 'A real intermediate: a genuine minimum in the energy diagram, not just a transition state. The lone pair on the α-carbon is one resonance form of the enolate; the other spreads the charge onto the carbonyl oxygen. Only the carbanion form is drawn, because that is the one that explains the next arrow — showing both charges at once would draw a species carrying two negative charges.',
-        es: 'Un intermediario real: un mínimo genuino en el diagrama de energía, no sólo un estado de transición. El par libre sobre el carbono α es una forma de resonancia del enolato; la otra reparte la carga sobre el oxígeno del carbonilo. Sólo se dibuja la forma carbaniónica, porque es la que explica la flecha siguiente — dibujar las dos cargas a la vez mostraría una especie con dos cargas negativas.',
+        en: 'A real intermediate: a genuine minimum in the energy diagram, not just a transition state. The lone pair and the minus sign on the α-carbon are one resonance form of the enolate; the other spreads the same single negative charge onto the carbonyl oxygen. Only the carbanion form is drawn, because that is the one that explains the next arrow — drawing both forms at once would put two negative charges on one molecule. The charge does not disappear here, it is only shared.',
+        es: 'Un intermediario real: un mínimo genuino en el diagrama de energía, no sólo un estado de transición. El par libre y el signo menos sobre el carbono α son una forma de resonancia del enolato; la otra reparte esa misma carga negativa única sobre el oxígeno del carbonilo. Sólo se dibuja la forma carbaniónica, porque es la que explica la flecha siguiente — dibujar las dos formas a la vez pondría dos cargas negativas en una misma molécula. La carga no desaparece acá, sólo se reparte.',
       },
     },
     {
@@ -81,7 +81,7 @@ export const e1cb: ReactionModule = {
     visible: t > 0.46 && t < 0.76,
   }),
   extraLegend: [
-    { en: 'Enolate: the negative charge is shared between carbon and oxygen', es: 'Enolato: la carga negativa se reparte entre el carbono y el oxígeno' },
+    { en: 'Enolate: one negative charge, shared between the α-carbon and the carbonyl oxygen', es: 'Enolato: una sola carga negativa, repartida entre el carbono α y el oxígeno del carbonilo' },
   ],
   MoleculeView,
 };
