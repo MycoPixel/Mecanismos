@@ -3,6 +3,7 @@ import { sn2 } from './sn2';
 import { sn1 } from './sn1';
 import { snar } from './snar';
 import { e1 } from './e1';
+import { e1cb } from './e1cb';
 import { e2 } from './e2';
 
 // Para agregar una reacción nueva:
@@ -11,7 +12,7 @@ import { e2 } from './e2';
 //      con todo el texto visible en LocalizedText, clave `en` y `es`).
 //   2. Importarla y agregarla acá abajo, en el orden en que quieras que
 //      aparezca en las pestañas y en la pantalla inicial.
-export const REACTIONS: ReactionModule[] = [sn2, sn1, snar, e1, e2];
+export const REACTIONS: ReactionModule[] = [sn2, sn1, snar, e1, e1cb, e2];
 
 export const REACTIONS_BY_KEY: Record<string, ReactionModule> = Object.fromEntries(
   REACTIONS.map((r) => [r.key, r]),
