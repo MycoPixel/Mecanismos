@@ -19,6 +19,13 @@ Reacciones incluidas por ahora:
 - **E1** — eliminación unimolecular (mismo carbocatión que SN1, pero una
   base retira un hidrógeno beta y forma un alqueno en vez de que el
   nucleófilo ataque al carbono).
+- **E1cb** — eliminación unimolecular vía base conjugada (orden invertido: la
+  base quita **primero** el protón ácido del carbono α al carbonilo —que da un
+  enolato estabilizado por resonancia— y **después** sale el grupo saliente,
+  que es el paso lento y controlante). Sin carbocatión en ningún momento.
+  Convive con E2 sobre el mismo sustrato: con un Br⁻, que es buen grupo
+  saliente, el E2 es un competidor real, y E1cb sólo es inequívoco cuando el
+  grupo saliente es pobre.
 - **E2** — eliminación bimolecular (mecanismo concertado: las tres flechas
   —base→Hβ, C–H→π, C–Br→Br— ocurren a la vez, sin carbocatión intermedio;
   requiere geometría anti-periplanar entre el H beta y el Br).
@@ -99,6 +106,7 @@ src/
     sn1/             Módulo de la reacción SN1
     snar/            Módulo de la reacción SNAr
     e1/              Módulo de la reacción E1
+    e1cb/            Módulo de la reacción E1cb
     e2/              Módulo de la reacción E2
     index.ts         Registro central — acá se listan las reacciones activas
   App.tsx          Orquesta pantalla inicial + selector de reacción + canvas + controles
@@ -121,6 +129,20 @@ el motor ni las demás reacciones para agregar una.
    concertado. Ojo con `<LonePair>`: su `dx`/`dy` es un vector de
    desplazamiento desde el átomo (hace `cx + dx`), no una dirección a
    normalizar.
+
+   Tres errores que ni el compilador ni una mirada rápida detectan, y que
+   conviene contar en el DOM en vez de estimar a ojo:
+
+   - **Contá los pares libres por valencia.** O de carbonilo neutro: 2; O de
+     éter/alcoxilo: 2, y 3 al pasar a alcóxido; Br⁻: 4; carbono carbaniónico: 1.
+   - **Un doble enlace son dos líneas coexistiendo en opacidad completa**,
+     sólo desplazadas unos píxeles. Cruzarlas con opacidades complementarias
+     hace que nunca se vea el doble enlace y el carbonilo se lee como un
+     alcohol.
+   - **No superpongas dos formas de resonancia.** Dibujar a la vez la forma
+     C⁻ y la O⁻ de un enolato muestra una especie con dos cargas negativas.
+     Dibujá la que justifica la flecha que viene y describí la otra en el
+     texto del paso.
 3. Dentro, `index.tsx`: exporta un objeto que cumple la interfaz
    `ReactionModule` (ver `src/engine/types.ts`) — título, ecuación,
    resumen de una línea (para la tarjeta de la pantalla inicial), pasos
