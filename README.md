@@ -29,6 +29,15 @@ Reacciones incluidas por ahora:
 - **E2** — eliminación bimolecular (mecanismo concertado: las tres flechas
   —base→Hβ, C–H→π, C–Br→Br— ocurren a la vez, sin carbocatión intermedio;
   requiere geometría anti-periplanar entre el H beta y el Br).
+- **Grignard** — adición nucleofílica al carbonilo (acetona + CH₃MgBr). Es la
+  primera reacción de **adición** del conjunto: no hay grupo saliente, así que
+  la leyenda universal se apaga y describe sus propios ítems. El reactivo se
+  dibuja en su forma iónica —CH₃⁻ con par libre y carga, MgBr⁺ como
+  contraión— porque el enlace C–Mg está muy polarizado (C δ−, Mg δ+). Dos
+  pasos: la adición concertada al carbono del carbonilo da un alcóxido de
+  magnesio, y un segundo paso concertado le dona un protón y recién ahí
+  aparece el alcohol. El intermedio existe de verdad: es lo que se dibuja entre
+  las dos ventanas de flechas.
 
 Al abrir la app aparece una pantalla inicial para elegir qué mecanismo ver;
 dentro del simulador hay pestañas para saltar entre reacciones sin volver
@@ -108,6 +117,7 @@ src/
     e1/              Módulo de la reacción E1
     e1cb/            Módulo de la reacción E1cb
     e2/              Módulo de la reacción E2
+    grignard/        Módulo de la reacción de Grignard (adición)
     index.ts         Registro central — acá se listan las reacciones activas
   App.tsx          Orquesta pantalla inicial + selector de reacción + canvas + controles
 ```
@@ -130,7 +140,7 @@ el motor ni las demás reacciones para agregar una.
    desplazamiento desde el átomo (hace `cx + dx`), no una dirección a
    normalizar.
 
-   Tres errores que ni el compilador ni una mirada rápida detectan, y que
+   Cuatro errores que ni el compilador ni una mirada rápida detectan, y que
    conviene contar en el DOM en vez de estimar a ojo:
 
    - **Contá los pares libres por valencia.** O de carbonilo neutro: 2; O de
@@ -141,6 +151,13 @@ el motor ni las demás reacciones para agregar una.
      alcohol.
    - **No superpongas dos formas de resonancia.** Dibujar a la vez la forma
      C⁻ y la O⁻ de un enolato muestra una especie con dos cargas negativas.
+   - **Sumá las cargas y comprobá que dan cero en todos los frames.** Es
+     distinto del punto anterior: aquí no se trata de una especie mal dibujada
+     sino de una cuenta que no cierra a mitad de una transición, y el ojo no la
+     ve. Hay que enumerar el DOM y sumar las opacidades de cada glifo de carga,
+    glifo por glifo. En Grignard la carga migra del carbono nucleofílico al
+     oxígeno del alcóxido y de ahí al del agua, mientras el "+" del Mg no se
+     mueve: es fácil dejar un tramo con dos "−" dibujados a la vez.
      Dibujá la que justifica la flecha que viene y describí la otra en el
      texto del paso.
 3. Dentro, `index.tsx`: exporta un objeto que cumple la interfaz
@@ -174,7 +191,24 @@ el motor ni las demás reacciones para agregar una.
    **adición** no tienen grupo saliente, así que deben poner
    `universalLegend: false` y describir sus propios ítems con
    `extraLegend`; si no, la leyenda afirmaría que hay un grupo saliente en un
-   mecanismo donde nada se va.
+   mecanismo donde nada se va. `src/reactions/grignard/` es la primera que lo
+   hace.
+
+   En las reacciones donde un mismo electrón cambia de dueño a lo largo del
+   mecanismo, conviene que los dos Dibujos que lo representan sean
+   **complementarios** y sumen 1: en Grignard, el par libre del carbono
+   nucleofílico se apaga exactamente mientras aparece el tercer par libre del
+   oxígeno (es el mismo par, que se Mudó del C al O), y el par que ataca al H
+   se apaga mientras aparece el enlace O–H (es el par, convertido en enlace).
+   Lo mismo con las líneas del C=O: la principal nunca se atenúa y la segunda
+   se desvanece, en vez de cruzarlas.
+
+   Y cuidado con **cuántos hidrógenos tiene el agua** del trabajo final: si el
+   reactivo es H₂O y dona un H, lo que queda es hidróxido (3 pares libres y
+   carga −1), así que el tercer par libre y la carga "−" tienen que aparecer
+   juntos, al romperse el O–H. Si se dibujara con tres H sería hidronio
+   (H₃O⁺, con carga positiva) y entonces el MgBr⁺ quedaría sin contraión al
+   final: la reacción cerraría en +1 en lugar de en cero.
 4. Registrarla en `src/reactions/index.ts`, agregándola al arreglo
    `REACTIONS`. Aparece automáticamente en la pantalla inicial y en las
    pestañas del simulador — el resto de la app es genérico y no necesita
