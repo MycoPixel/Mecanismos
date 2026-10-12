@@ -8,7 +8,18 @@ export type LocalizedText = Record<Lang, string>;
 
 /** Un paso nombrado en la línea de tiempo de la reacción (0 a 1). */
 export interface ReactionStep {
+  /** Instante en que el paso se vuelve el activo durante la reproducción. */
   t: number;
+  /**
+   * Instante que se congela para la FIGURA del paso (la de estilo libro, con la
+   * estructura y las flechas de este paso ya dibujadas).
+   *
+   * No suele ser el mismo que `t`: el paso arranca cuando la flecha empieza a
+   * dibujarse, y la figura tiene que mostrarla terminada. Ej. en SN2 el paso 2
+   * arranca en t=0.10 con la flecha del ataque recién empezando, pero su figura
+   * se congela en t=0.36, con la flecha completa y el enlace C–Br ya punteado.
+   */
+  figureT: number;
   label: LocalizedText;
   desc: LocalizedText;
 }
@@ -43,6 +54,19 @@ export interface EnergyProfile {
 export interface MoleculeViewProps {
   /** Coordenada de reacción actual, 0 (reactivos) a 1 (productos). */
   t: number;
+  /**
+   * Modo figura: se dibuja como una imagen de libro (flechas completas, sin el
+   * punto de electrón viajero) en vez de como un fotograma de la animación.
+   * `StepFigure` lo activa y además recorta el lienzo con `viewBox`.
+   */
+  figure?: boolean;
+  /**
+   * Recorte del lienzo, en coordenadas de la vista. Por defecto vale el
+   * lienzo completo, dimensionado para que la molécula viaje de lado a lado
+   * durante la animación. `StepFigure` lo recalcula con `getBBox()` para que
+   * la figura de cada paso se dibuje a tamaño legible.
+   */
+  viewBox?: string;
 }
 
 /**

@@ -46,7 +46,7 @@ const CONTACT_GAP = 27;
 const mePos = ME_OFFSETS.map((o) => ({ x: C.x + o.dx * 0.55, y: C.y + o.dy }));
 const betaAnchor = mePos[BETA_IDX];
 
-export function MoleculeView({ t }: MoleculeViewProps) {
+export function MoleculeView({ t, figure, viewBox }: MoleculeViewProps) {
   // ---- todo ocurre en una sola ventana concertada: sin carbocatión, sin pasos separados ----
   const approachProg = smoothstep(clamp((t - 0.05) / 0.33, 0, 1)); // 0.05 → 0.38: la base se acerca
   const grabProg = smoothstep(clamp((t - 0.4) / 0.12, 0, 1)); // 0.40 → 0.52: toma el Hβ
@@ -144,7 +144,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const cbondBow = clamp(Math.hypot(cbondHead.x - cbondTail.x, cbondHead.y - cbondTail.y) * 0.3, 14, 42);
 
   return (
-    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox={viewBox ?? '0 0 1215 567'} xmlns="http://www.w3.org/2000/svg">
       <g transform="scale(1.35)">
       {/* enlaces */}
       <line x1={C.x} y1={C.y} x2={Brx} y2={Bry} stroke="var(--bond)" strokeWidth={3} opacity={brBondOpacity} />
@@ -179,7 +179,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       {showArrows && (
         <>
           {/* Arrow 1: par libre de la base → Hβ */}
-          <CurvedArrow
+          <CurvedArrow static={figure}
             p0={{ x: Bx - 8, y: By - 14 }}
             p1={{ x: (Bx - 8 + HleaveOrigin.x + 8) / 2, y: Math.min(By - 14, HleaveOrigin.y - 10) - 36 }}
             p2={{ x: HleaveOrigin.x + 8, y: HleaveOrigin.y - 10 }}
@@ -187,7 +187,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
             color="var(--e-in)"
           />
           {/* Arrow 2: enlace Cβ–H → enlace Cα–Cβ (forma el π) */}
-          <CurvedArrow
+          <CurvedArrow static={figure}
             p0={{ x: (betaC.x + HleaveOrigin.x) / 2, y: (betaC.y + HleaveOrigin.y) / 2 }}
             p1={{ x: (betaC.x + C.x) / 2 + 26, y: (betaC.y + C.y) / 2 - 34 }}
             p2={{ x: (betaC.x + C.x) / 2, y: (betaC.y + C.y) / 2 - 4 }}
@@ -195,7 +195,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
             color="var(--e-in)"
           />
           {/* Arrow 3: enlace Cα–Br → Br (los electrones del enlace se van con el bromo) */}
-          <CurvedArrow
+          <CurvedArrow static={figure}
             p0={cbondTail}
             p1={{ x: (cbondTail.x + cbondHead.x) / 2, y: Math.min(cbondTail.y, cbondHead.y) - cbondBow }}
             p2={cbondHead}

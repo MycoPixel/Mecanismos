@@ -40,7 +40,7 @@ const H_UY = H_LEAVE_LOCAL.dy / H_DIR_LEN;
 const GRAB_GAP = 29;
 const BASE_FAR_OFFSET = 130; // tan lejos del H como entra la base
 
-export function MoleculeView({ t }: MoleculeViewProps) {
+export function MoleculeView({ t, figure, viewBox }: MoleculeViewProps) {
   // ---- fase 1: desprotonación → enolato ----
   const flatten = smoothstep(clamp((t - 0.5) / 0.16, 0, 1)); // 0.50 → 0.66
   const hStayL = {
@@ -126,7 +126,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   };
   const deprotWindow: [number, number] = [0.14, 0.4];
   const deprotProg = clamp((t - deprotWindow[0]) / (deprotWindow[1] - deprotWindow[0]), 0, 1);
-  const showDeprotArrow = t >= deprotWindow[0] && t < 0.54;
+  const showDeprotArrow = t >= deprotWindow[0] && t < 0.58;
 
   // 1b) Los DOS electrones del enlace Cα–H se quedan en el carbono α: por eso
   //     queda con carga negativa. Esta flecha es la que muestra de dónde sale el
@@ -178,7 +178,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const piPerpY = 7;
 
   return (
-    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox={viewBox ?? '0 0 1215 567'} xmlns="http://www.w3.org/2000/svg">
       <g transform="scale(1.35)">
       {/* enlaces del esqueleto */}
       <line x1={C1.x} y1={C1.y} x2={C2.x} y2={C2.y} stroke="var(--bond)" strokeWidth={3} />
@@ -245,17 +245,17 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       {/* flechas */}
       {showDeprotArrow && (
         <>
-          <CurvedArrow p0={a1tail} p1={a1p1} p2={a1head} progress={deprotProg} color="var(--e-in)" />
+          <CurvedArrow static={figure} p0={a1tail} p1={a1p1} p2={a1head} progress={deprotProg} color="var(--e-in)" />
           {/* enlace Cα–H → carbono α: los dos electrones se quedan ahí y nace el enolato */}
-          <CurvedArrow p0={chTail} p1={chP1} p2={chHead} progress={deprotProg} color="var(--e-in)" />
+          <CurvedArrow static={figure} p0={chTail} p1={chP1} p2={chHead} progress={deprotProg} color="var(--e-in)" />
         </>
       )}
       {showElimArrow && (
         <>
           {/* par del carbono α → enlace Cα–Cβ (se forma el π) */}
-          <CurvedArrow p0={piTail} p1={piP1} p2={piHead} progress={elimProg} color="var(--e-in)" />
+          <CurvedArrow static={figure} p0={piTail} p1={piP1} p2={piHead} progress={elimProg} color="var(--e-in)" />
           {/* enlace Cα–Br → Br (los dos electrones del enlace se van con el bromo) */}
-          <CurvedArrow
+          <CurvedArrow static={figure}
             p0={cbrTail}
             p1={{
               x: (cbrTail.x + cbrHead.x) / 2,

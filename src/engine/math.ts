@@ -68,6 +68,33 @@ export function paramAtArcLength(p0: Point, p1: Point, p2: Point, arcFrac: numbe
   return 1;
 }
 
+/**
+ * Perfil de energía por tramos: una lista de puntos de control `[x, energía]`
+ * interpolados con `smoothstep`. Devuelve la función `curve(x)` del perfil.
+ *
+ * Se usa en vez de sumar campanas gaussians cuando el perfil tiene valles
+ * intermedios reales (SN1, E1, SNAr, E1cb, Grignard). Con gaussianas, dos
+ * barreras anchas se solapan y levantan un bump en el medio: el intermediario
+ * queda como un máximo local en vez de como el mínimo que es, y aparecen valles
+ * espurios sin etiquetar entre barrera e intermediario. Además las etiquetas
+ * de `peaks` dejan de coincidir con los extremos reales de la curva.
+ *
+ * Con los tramos cada punto de control es exacto, así que los `peaks`
+ * declarados caen justo donde dice el perfil.
+ */
+export function profileCurve(points: readonly (readonly [number, number])[]): (x: number) => number {
+  if (points.length < 2) throw new Error('profileCurve necesita al menos dos puntos de control');
+  return (x: number) => {
+    const cx = clamp(x, points[0][0], points[points.length - 1][0]);
+    for (let i = 0; i < points.length - 1; i++) {
+      const [x0, y0] = points[i];
+      const [x1, y1] = points[i + 1];
+      if (cx <= x1) return y0 + (y1 - y0) * smoothstep((cx - x0) / (x1 - x0));
+    }
+    return points[points.length - 1][1];
+  };
+}
+
 /** Ángulo (grados) de la tangente en un punto de la curva, para orientar la punta de flecha. */
 export function tangentAngleDeg(p0: Point, p1: Point, p2: Point, f: number): number {
   const eps = 0.01;

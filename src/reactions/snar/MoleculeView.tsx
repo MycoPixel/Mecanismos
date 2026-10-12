@@ -68,13 +68,25 @@ const NUC_H_OFFSET = { x: -34, y: -22 };
 const PHENOL_OFFSET = { x: 0.707, y: -0.707 };
 const PHENOL_DIST = 62;
 
-export function MoleculeView({ t }: MoleculeViewProps) {
+// Ventana de la eliminación. Tiene que empezar DENTRO del paso 5 ("Elimination")
+// y no antes: con las flechas en 0.64–0.86 casi todas se dibujaban durante el
+// paso 4, que es una explicación conceptual sin animación, así que el usuario
+// veía las flechas de eliminación con el subtítulo "¿por qué importa el nitro?"
+// El mismo tramo (smoothstep sobre la misma ventana) gobierna la vuelta del π
+// aromático y la desaparición del par del carbono aniónico, para que los tres
+// los tres terminando a la vez y nunca haya dos cargas negativas juntas.
+const ELIM_WINDOW: [number, number] = [0.82, 0.95];
+
+export function MoleculeView({ t, figure, viewBox }: MoleculeViewProps) {
   // ---- fase 1: adición ----
   const approachProg = smoothstep(clamp((t - 0.06) / 0.4, 0, 1)); // 0.06 → 0.46
   const addProg = smoothstep(clamp((t - 0.44) / 0.14, 0, 1)); // 0.44 → 0.58: se forma el enlace
+  // Progreso de la eliminación, con el MISMO tramo que las flechas de más abajo.
+  const elimProg = clamp((t - ELIM_WINDOW[0]) / (ELIM_WINDOW[1] - ELIM_WINDOW[0]), 0, 1);
+  const elimForm = smoothstep(elimProg);
   // El carbono ipso se separa del anillo (se va de sp² a sp³) mientras dura el
   // intermediario, y vuelve al plano al recuperar la aromaticidad.
-  const sp3 = addProg * (1 - smoothstep(clamp((t - 0.86) / 0.14, 0, 1)));
+  const sp3 = addProg * (1 - elimForm);
 
   const P: Record<Vertex, { x: number; y: number }> = {
     ...V,
@@ -85,7 +97,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   // nunca el enlace σ. Antes el grupo entero se apagaba y el carbono ipso
   // parecía perder un enlace.
   const doubleLoss = smoothstep(clamp((t - 0.46) / 0.12, 0, 1));
-  const doubleBack = smoothstep(clamp((t - 0.86) / 0.14, 0, 1));
+  const doubleBack = elimForm;
   const piOnlyOpacity = clamp(1 - doubleLoss + doubleBack, 0, 1);
 
   // El anión se deslocaliza por el anillo (orto y para) y de ahí al NO2. Se
@@ -94,7 +106,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const carbanionOpacity = doubleLoss * (1 - doubleBack);
 
   // ---- fase 2: eliminación ----
-  const brProg = smoothstep(clamp((t - 0.8) / 0.2, 0, 1));
+  const brProg = smoothstep(clamp((t - 0.85) / 0.15, 0, 1));
   const Brx = lerp(BR_NEAR.x, BR_FAR.x, brProg);
   const brChargeOpacity = smoothstep((brProg - 0.5) / 0.4);
 
@@ -159,9 +171,8 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const addPiHead = { x: P.SE.x + (seOutBase.x / seOutBaseLen) * 21, y: P.SE.y + (seOutBase.y / seOutBaseLen) * 21 };
 
   // 2) eliminación: el par del carbono aniónico rearma el enlace π E–SE
-  const elimWindow: [number, number] = [0.64, 0.86];
-  const elimProg = clamp((t - elimWindow[0]) / (elimWindow[1] - elimWindow[0]), 0, 1);
-  const showElimArrow = t >= elimWindow[0] && t < 0.9;
+  const elimWindow: [number, number] = ELIM_WINDOW;
+  const showElimArrow = t >= elimWindow[0] && t < 0.99;
   const seOut = seOutBase;
   const seOutLen = seOutBaseLen;
   const anionTail = {
@@ -187,7 +198,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const cbrHead = { x: BR_NEAR.x - 26, y: BR_NEAR.y + 22 };
 
   return (
-    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox={viewBox ?? '0 0 1215 567'} xmlns="http://www.w3.org/2000/svg">
       <g transform="scale(1.35)">
       {/* aristas del anillo */}
       {EDGES.map(([a, b]) => {
@@ -229,7 +240,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
         stroke="var(--bond)"
         strokeWidth={3}
         opacity={1 - brProg}
-        strokeDasharray={t > 0.8 ? '5,5' : '0'}
+        strokeDasharray={t > 0.85 ? '5,5' : '0'}
       />
       {/* enlace O–ipso: sólo existe desde la adición en adelante */}
       <line
@@ -292,7 +303,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       {/* flechas */}
       {showAddArrow && (
         <>
-          <CurvedArrow
+          <CurvedArrow static={figure}
             p0={addTail}
             p1={{
               x: (addTail.x + addHead.x) / 2 + (toE.y / toELen) * 34,
@@ -305,7 +316,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
           {/* el π del E–SE cae sobre SE: así nace la carga del anión.
               El control va bien afuera del anillo para que el arco se curva
               por fuera y no roce los carbonos. */}
-          <CurvedArrow
+          <CurvedArrow static={figure}
             p0={addPiTail}
             p1={{
               x: (addPiTail.x + addPiHead.x) / 2 + addPiPerp.x * 58,
@@ -319,7 +330,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       )}
       {showElimArrow && (
         <>
-          <CurvedArrow
+          <CurvedArrow static={figure}
             p0={anionTail}
             p1={{
               x: (anionTail.x + piHead.x) / 2 + piPerp.x * 34,
@@ -329,7 +340,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
             progress={elimProg}
             color="var(--e-in)"
           />
-          <CurvedArrow
+          <CurvedArrow static={figure}
             p0={cbrTail}
             p1={{ x: (cbrTail.x + cbrHead.x) / 2, y: Math.max(cbrTail.y, cbrHead.y) + 40 }}
             p2={cbrHead}

@@ -4,8 +4,7 @@ import { usePlayback } from './engine/usePlayback';
 import { useTheme } from './engine/useTheme';
 import { useLanguage } from './engine/useLanguage';
 import { REACTIONS, REACTIONS_BY_KEY, DEFAULT_REACTION_KEY } from './reactions';
-import { StepRow } from './components/StepRow';
-import { DescriptionPanel } from './components/DescriptionPanel';
+import { StepList } from './components/StepList';
 import { PlaybackControls } from './components/PlaybackControls';
 import { ThemeToggle } from './components/ThemeToggle';
 import { LanguageToggle } from './components/LanguageToggle';
@@ -38,7 +37,18 @@ export default function App() {
     stop();
     reset();
     setScreen('home');
+    window.scrollTo({ top: 0 });
   }
+
+  // Al entrar a una reacción, dejar la figura ya fijada arriba. Si se aterriza
+  // en scroll 0 el bloque todavía está en su sitio de flujo y se lleva 765px de
+  // los 900 de la ventana: no queda altura para leer el primer paso. Va en un
+  // efecto y no en el click porque el DOM todavía es el de la pantalla anterior.
+  useEffect(() => {
+    if (screen !== 'sim') return;
+    const stage = document.getElementById('stage');
+    window.scrollTo({ top: stage ? Math.max(0, stage.offsetTop - 10) : 0 });
+  }, [screen, activeKey]);
 
   // Índice del paso activo: el último cuyo t ya se alcanzó.
   const stepIndex = active.steps.reduce((acc, s, i) => (t >= s.t - 0.001 ? i : acc), 0);
@@ -51,6 +61,16 @@ export default function App() {
       tweenTo(active.steps[next].t);
     },
     [active.steps, stepIndex, tweenTo],
+  );
+
+  // Scrollear la lista de pasos mueve la reacción. `tweenTo` ya corta la
+  // reproducción, así que el scroll le saca el control al botón de play.
+  const seekStep = useCallback(
+    (index: number) => {
+      const step = active.steps[index];
+      if (step) tweenTo(step.t);
+    },
+    [active.steps, tweenTo],
   );
 
   // Atajos de teclado para presentar sin ratón. Se ignoran cuando el foco está
@@ -118,61 +138,71 @@ export default function App() {
           <h1 dangerouslySetInnerHTML={{ __html: active.title[lang] }} />
           <p className="equation" dangerouslySetInnerHTML={{ __html: active.equation[lang] }} />
 
-          <div className="panel">
-            <div className="stage-grid">
-              <div>
-                <MoleculeView t={t} />
-              </div>
-              <div>
-                <p className="energy-title">{tr('energyCoord', lang)}</p>
-                <EnergyDiagram t={t} energy={active.energy} lang={lang} />
-              </div>
-            </div>
-
-            <div className="legend">
-              {/* las reacciones de adición no tienen grupo saliente: ocultan los
-                  tres ítems universales y describen los suyos con extraLegend */}
-              {active.universalLegend !== false && (
-                <>
-                  <div className="legend-item">
-                    <span className="swatch" style={{ background: 'var(--e-in)' }} />
-                    {tr('legendNucleophile', lang)}
-                  </div>
-                  <div className="legend-item">
-                    <span className="swatch" style={{ background: 'var(--e-out)' }} />
-                    {tr('legendLeaving', lang)}
-                  </div>
-                  <div className="legend-item">
-                    <span className="swatch" style={{ background: 'var(--bond)' }} />
-                    {tr('legendSigma', lang)}
-                  </div>
-                </>
-              )}
-              {active.extraLegend?.map((label) => (
-                <div className="legend-item" key={label.en}>
-                  <span className="swatch-dashed" />
-                  {label[lang]}
+          <div id="stage" className="stage-sticky">
+            <div className="panel">
+              <div className="stage-grid">
+                <div>
+                  <MoleculeView t={t} />
                 </div>
-              ))}
+                <div>
+                  <p className="energy-title">{tr('energyCoord', lang)}</p>
+                  <EnergyDiagram t={t} energy={active.energy} lang={lang} />
+                </div>
+              </div>
+
+              <div className="legend">
+                {/* las reacciones de adición no tienen grupo saliente: ocultan los
+                    tres ítems universales y describen los suyos con extraLegend */}
+                {active.universalLegend !== false && (
+                  <>
+                    <div className="legend-item">
+                      <span className="swatch" style={{ background: 'var(--e-in)' }} />
+                      {tr('legendNucleophile', lang)}
+                    </div>
+                    <div className="legend-item">
+                      <span className="swatch" style={{ background: 'var(--e-out)' }} />
+                      {tr('legendLeaving', lang)}
+                    </div>
+                    <div className="legend-item">
+                      <span className="swatch" style={{ background: 'var(--bond)' }} />
+                      {tr('legendSigma', lang)}
+                    </div>
+                  </>
+                )}
+                {active.extraLegend?.map((label) => (
+                  <div className="legend-item" key={label.en}>
+                    <span className="swatch-dashed" />
+                    {label[lang]}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="panel controls-panel">
+              <PlaybackControls
+                t={t}
+                playing={playing}
+                onPlayPause={() => (playing ? stop() : play())}
+                onReset={reset}
+                onSeek={seek}
+                onStep={stepBy}
+                canStepBack={stepIndex > 0}
+                canStepFwd={stepIndex < active.steps.length - 1}
+                lang={lang}
+              />
+              <p className="kbd-hint">{tr('stepNavHint', lang)}</p>
             </div>
           </div>
 
-          <div className="panel controls-panel">
-            <StepRow steps={active.steps} t={t} onSelect={tweenTo} lang={lang} />
-            <PlaybackControls
-              t={t}
-              playing={playing}
-              onPlayPause={() => (playing ? stop() : play())}
-              onReset={reset}
-              onSeek={seek}
-              onStep={stepBy}
-              canStepBack={stepIndex > 0}
-              canStepFwd={stepIndex < active.steps.length - 1}
-              lang={lang}
-            />
-            <p className="kbd-hint">{tr('stepNavHint', lang)}</p>
-            <DescriptionPanel steps={active.steps} t={t} badge={badge} lang={lang} />
-          </div>
+          <StepList
+            steps={active.steps}
+            MoleculeView={MoleculeView}
+            activeIndex={stepIndex}
+            playing={playing}
+            onSeekStep={seekStep}
+            badge={badge}
+            lang={lang}
+          />
         </>
       )}
     </div>

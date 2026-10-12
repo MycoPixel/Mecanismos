@@ -1,20 +1,20 @@
 import type { ReactionModule } from '../../engine/types';
+import { profileCurve } from '../../engine/math';
 import { MoleculeView } from './MoleculeView';
 
 // Perfil de energía construido por tramos entre puntos de control, con
-// smoothstep entre ellos. Se usa en vez de sumar gaussians porque la caída
-// lineal arrastraba los ápices hacia la izquierda y además abría un valle
-// espurio muy cerca de t=0 (la pendiente global ya tiraba abajo antes de que
-// la campana llegara a subir). Con los tramos, cada extremo cae exactamente
-// donde lo declaramos en `peaks`, así las etiquetas quedan alineadas.
+// smoothstep entre ellos. Se usa `profileCurve` (compartido con el resto de los
+// mecanismos de dos barreras) en vez de sumar gaussianas porque la caída lineal
+// arrastraba los ápices hacia la izquierda y además abría un valle espurio muy
+// cerca de t=0. Con los tramos, cada extremo cae exactamente donde lo declaramos
+// en `peaks`, así las etiquetas quedan alineadas.
 //
-// La forma cuenta la historia real de la reacción: la adición nucleofílica
-// tiene una barrera notable pero el alcóxido queda MUY por debajo de los
-// reactivos (se acaba de formar un enlace C–C y de romper un π C=O, y la carga
-// negativa está en un oxígeno electronegativo: es netamente exotérmica), el
-// protón-magnetismo con agua es casi sin barrera, y el balance global es
-// fuertemente exotérmico.
-const PROFILE: [number, number][] = [
+// La forma cuenta la historia real de la reacción: la adición nucleofílica tiene
+// una barrera notable pero el alcóxido queda MUY por debajo de los reactivos (se
+// acaba de formar un enlace C–C y de romper un π C=O, y la carga negativa está en
+// un oxígeno electronegativo: es netamente exotérmica), el protón-magnetismo con
+// agua es casi sin barrera, y el balance global es fuertemente exotérmico.
+const PROFILE: readonly (readonly [number, number])[] = [
   [0.0, 0.0],
   [0.3, 0.55], //  estado de transición de la adición
   [0.66, -0.72], //  el alcóxido (intermediario real, un valle)
@@ -22,20 +22,7 @@ const PROFILE: [number, number][] = [
   [1.0, -1.05], //  alcohol + MgBrOH
 ];
 
-function smoothstep(x: number): number {
-  const c = Math.max(0, Math.min(1, x));
-  return c * c * (3 - 2 * c);
-}
-
-function curve(x: number): number {
-  const cx = Math.max(0, Math.min(1, x));
-  for (let i = 0; i < PROFILE.length - 1; i++) {
-    const [x0, y0] = PROFILE[i];
-    const [x1, y1] = PROFILE[i + 1];
-    if (cx <= x1) return y0 + (y1 - y0) * smoothstep((cx - x0) / (x1 - x0));
-  }
-  return PROFILE[PROFILE.length - 1][1];
-}
+const curve = profileCurve(PROFILE);
 
 export const grignard: ReactionModule = {
   key: 'grignard',
@@ -58,6 +45,8 @@ export const grignard: ReactionModule = {
   steps: [
     {
       t: 0.0,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.04,
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'Acetone and methylmagnesium bromide. The C–Mg bond is not a normal covalent bond: magnesium is far less electronegative than carbon, so the bond is strongly polarized, C δ− and Mg δ+. We draw it the ionic way — CH₃⁻ with a lone pair and a negative charge, and MgBr⁺ as the counterion. That carbanion-like carbon is a powerful nucleophile, which is exactly why Grignard reagents react with almost every carbonyl.',
@@ -66,6 +55,8 @@ export const grignard: ReactionModule = {
     },
     {
       t: 0.18,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.4,
       label: { en: 'The carbanion attacks the carbonyl carbon', es: 'El carbanión ataca al carbono del carbonilo' },
       desc: {
         en: 'The carbon of CH₃⁻ pushes its lone pair onto the carbonyl carbon, and it attacks roughly perpendicular to the C=O bond — from above and to one side, not straight down the oxygen. That approach angle matters: it is what sets the stereochemistry you get. Meanwhile the C=O π electrons must go somewhere, and they move onto the oxygen. Two arrows, one step — this is a concerted addition, not a substitution.',
@@ -74,6 +65,8 @@ export const grignard: ReactionModule = {
     },
     {
       t: 0.46,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.52,
       label: { en: 'Magnesium alkoxide intermediate', es: 'Intermediario alcóxido de magnesio' },
       desc: {
         en: 'The carbonyl carbon now has four bonds and is sp³: the π bond is gone and a new C–C bond has taken its place. Watch the oxygen as the charge bookkeeping runs — it started with two lone pairs, and the π pair it just received makes three, plus a formal negative charge. That charge on an electronegative atom is why this step is strongly exothermic. Crucially, nothing has left the molecule: this is an alkoxide, not an alcohol.',
@@ -82,6 +75,8 @@ export const grignard: ReactionModule = {
     },
     {
       t: 0.64,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.84,
       label: { en: 'The alkoxide is protonated', es: 'El alcóxido se protona' },
       desc: {
         en: 'This is the workup, and it is a second concerted two-arrow step. A lone pair on the alkoxide oxygen grabs a hydrogen from water, and the electrons of that O–H bond fall back onto the water\'s oxygen. Watch what that does to the water: it had two hydrogens, and it gave one away, so it is no longer water but hydroxide — a third lone pair and a negative charge appear on it as the bond breaks. The alkoxide charge is cancelled at the same moment: the alcohol\'s oxygen is neutral and keeps just two lone pairs, because one of its three became the new O–H bond. This barrier is almost flat — proton transfer is far faster than the C–C bond-forming step.',
@@ -90,6 +85,8 @@ export const grignard: ReactionModule = {
     },
     {
       t: 1.0,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 1.0,
       label: { en: 'Products', es: 'Productos' },
       desc: {
         en: 'tert-Butanol, plus the hydroxide that pairs with the magnesium to give a magnesium salt in the aqueous layer. Note that all three substituents on the carbonyl carbon are now identical, so the tetrahedral intermediate was never stereogenic and there is no stereochemistry to report — with two different groups on the ketone, this same mechanism would hand back a racemic alcohol. In practice you would acidify with H₃O⁺ rather than plain water, but the step that matters is the same one drawn here: the alkoxide only becomes the alcohol when something donates it a proton.',

@@ -192,6 +192,27 @@ h1 {
 .stage-grid { display: grid; grid-template-columns: 1fr 240px; gap: 16px; }
 @media (max-width: 760px) { .stage-grid { grid-template-columns: 1fr; } }
 
+/* ---------- Figura fija + lista de pasos que se scrollea ----------
+   El bloque de la figura y los controles queda pegado arriba mientras el
+   usuario recorre los pasos hacia abajo, como la figura de un libro al lado
+   del texto. En pantallas angostas no hay lugar para las dos cosas: ahí se
+   apila todo y se scrollea la página entera. */
+.stage-sticky { position: sticky; top: 10px; z-index: 3; }
+@media (max-width: 900px), (max-height: 620px) { .stage-sticky { position: static; } }
+
+/* Con la figura pegada, su alto se come el de la ventana y no queda dónde leer.
+   Por eso, mientras el bloque está fijo, los controles se achican. La molécula
+   NO lleva max-height a propósito: el SVG se ajusta por su viewBox y, al
+   recortarle la altura, la estructura quedaba escalada dos veces y diminuta
+   en el medio de una caja vacía. */
+@media (min-width: 901px) and (min-height: 621px) {
+  .stage-sticky .controls-panel { padding: 14px 20px; }
+  .stage-sticky .slider-row { margin: 8px 0 10px; }
+  .stage-sticky .kbd-hint { display: none; }
+  .stage-sticky .panel { padding: 16px 20px; }
+  .stage-sticky .legend { margin-top: 10px; padding-top: 10px; }
+}
+
 svg { display: block; width: 100%; height: auto; }
 
 .legend {
@@ -213,28 +234,6 @@ svg { display: block; width: 100%; height: auto; }
 }
 
 .controls-panel { margin-top: 16px; }
-.step-row { display: flex; justify-content: space-between; position: relative; margin-bottom: 10px; }
-.step-row::before {
-  content: '';
-  position: absolute; top: 6px; left: 6px; right: 6px; height: 2px;
-  background: var(--panel-border); z-index: 0;
-}
-.step-btn {
-  background: none; border: none; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  position: relative; z-index: 1;
-  font-family: 'Inter', sans-serif;
-  color: var(--text-dim);
-  padding: 0; flex: 1;
-}
-.step-dot {
-  width: 13px; height: 13px; border-radius: 50%;
-  background: var(--panel); border: 2px solid var(--panel-border);
-  transition: all .2s ease;
-}
-.step-btn.active .step-dot { background: var(--e-in); border-color: var(--e-in); box-shadow: 0 0 10px rgba(87,225,201,.6); }
-.step-btn.active { color: var(--text); }
-.step-label { font-size: 11px; text-align: center; line-height: 1.25; max-width: 100px; }
 
 .slider-row { margin: 18px 0 14px; }
 input[type=range] { width: 100%; accent-color: var(--e-in); height: 4px; cursor: pointer; }
@@ -256,7 +255,7 @@ button.action:hover { border-color: var(--e-in); }
 button.primary { background: var(--e-in); color: #04241F; border-color: var(--e-in); }
 button.primary:hover { background: #6FE9D2; }
 /* foco visible: sin esto, navegar con teclado no muestra dónde estás */
-button:focus-visible, input:focus-visible, .step-btn:focus-visible, .tab-btn:focus-visible {
+button:focus-visible, input:focus-visible, .step-entry:focus-visible, .tab-btn:focus-visible {
   outline: 2px solid var(--e-in);
   outline-offset: 2px;
 }
@@ -271,19 +270,96 @@ button.action:disabled:hover { border-color: var(--panel-border); }
   margin: 10px 0 0;
 }
 
-.desc-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--panel-border); min-height: 56px; }
-.desc-step {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--e-in);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  margin: 0 0 6px;
+/* ---------- Lista de pasos, al estilo de un libro ---------- */
+.steps-section { margin-top: 34px; }
+/* Aire al final de la lista. Poco a propósito: el paso final ya entra en la
+   banda de lectura con el `padding-bottom` del wrap, y pasarse deja al último
+   paso por ENCIMA de la banda, donde el observer no lo ve. */
+.steps-section { padding-bottom: 8vh; }
+.steps-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 19px;
+  margin: 0 0 4px;
 }
-/* La etiqueta del paso se escapa del uppercase del prefijo: en mayúsculas
-   los símbolos griegos cambian (Hβ → HΒ) y el texto queda todo en mayúsculas. */
-.desc-step-label { text-transform: none; }
-.desc-text { font-size: 14.5px; color: var(--text-muted); line-height: 1.55; margin: 0; }
+.steps-hint {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+
+.step-list { list-style: none; margin: 0; padding: 0; }
+/* Cada paso tiene su propio riel vertical; el activo lo tiñe de acento. Es lo
+   que marca "hasta acá llegaste" de un vistazo, como el margen de un libro. */
+.step-item {
+  border-left: 2px solid var(--panel-border);
+  padding-left: 18px;
+  margin-bottom: 10px;
+  transition: border-color .25s ease;
+}
+.step-item.active { border-left-color: var(--e-in); }
+
+.step-entry {
+  width: 100%;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 0 12px 12px 0;
+  padding: 16px 16px 16px 4px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  color: var(--text-dim);
+  transition: background .2s ease, color .2s ease;
+}
+.step-entry:hover { background: var(--panel); color: var(--text-muted); }
+
+.step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 22px;
+  padding-top: 3px;
+  color: var(--text-dim);
+}
+.step-body { display: block; min-width: 0; }
+.step-head {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  transition: color .2s ease;
+}
+.step-desc { display: block; font-size: 14.5px; line-height: 1.6; }
+
+/* Figura del paso: la molécula congelada con sus flechas, como en un libro.
+   Alto fijo para que las figuras no-den de distintos anchos no hagan que la
+   página "salte" al scrollear; el recorte del viewBox hace que la estructura
+   ocupe siempre ese alto, en vez de quedar diminuta en un lienzo de 1215×567. */
+.step-figure {
+  height: 200px;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+  border: 1px solid var(--panel-border);
+}
+.step-figure svg { width: 100%; height: 100%; }
+@media (max-width: 900px) { .step-figure { height: 160px; } }
+
+/* pasos ya recorridos: el número se atenúa, el texto sigue legible */
+.step-item.done .step-num { opacity: .55; }
+
+.step-item.active .step-entry { background: var(--panel); color: var(--text-muted); }
+.step-item.active .step-num { color: var(--e-in); }
+.step-item.active .step-head { color: var(--text); }
+
+.step-badge { margin: 0 0 14px; }
 
 .badge {
   display: inline-block;

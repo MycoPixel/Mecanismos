@@ -1,6 +1,20 @@
-import { gauss } from '../../engine/math';
+import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
 import { MoleculeView } from './MoleculeView';
+
+// Idéntico al de SN1 a propósito: el carbocatión es el mismo intermediario y el
+// paso 1 también es la ionización, así que el perfil tiene que ser el mismo.
+// Los puntos de control garantizan que el carbocatión sea un mínimo real y no
+// un bump — ver el comentario en sn1/index.tsx.
+const PROFILE: readonly (readonly [number, number])[] = [
+  [0.0, 0.0],
+  [0.22, 1.0], // ionización: primera barrera, la más alta, paso lento
+  [0.5, 0.42], // carbocatión: mínimo real, por encima de los reactivos
+  [0.78, 0.86], // segunda barrera: el carbocatión ya está formado
+  [1.0, -0.06], // productos un poco por debajo
+];
+
+const curve = profileCurve(PROFILE);
 
 export const e1: ReactionModule = {
   key: 'e1',
@@ -17,6 +31,8 @@ export const e1: ReactionModule = {
   steps: [
     {
       t: 0.0,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.02,
       label: { en: 'Reactant', es: 'Reactivo' },
       desc: {
         en: 'The same substrate as in SN1: tert-butyl bromide. The difference between E1 and SN1 is not the reactant, but what the base/nucleophile does in the second step.',
@@ -24,7 +40,9 @@ export const e1: ReactionModule = {
       },
     },
     {
-      t: 0.2,
+      t: 0.1,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.19,
       label: { en: 'Ionization', es: 'Ionización' },
       desc: {
         en: 'Same as SN1: the C–Br bond breaks heterolytically and bromine leaves with its electron pair.',
@@ -32,7 +50,9 @@ export const e1: ReactionModule = {
       },
     },
     {
-      t: 0.48,
+      t: 0.34,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.5,
       label: { en: 'Carbocation (intermediate)', es: 'Carbocatión (intermedio)' },
       desc: {
         en: 'The same intermediate as in SN1. From here the path forks: if something attacks the carbon, it is SN1; if a base removes a neighboring hydrogen, it is E1 — as in this animation.',
@@ -40,7 +60,9 @@ export const e1: ReactionModule = {
       },
     },
     {
-      t: 0.75,
+      t: 0.74,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.9,
       label: { en: 'Elimination', es: 'Eliminación' },
       desc: {
         en: 'A base removes a hydrogen from an adjacent (beta) carbon. The electrons from that C–H bond do not stay with the base: they become the new π bond with the central carbon.',
@@ -49,6 +71,8 @@ export const e1: ReactionModule = {
     },
     {
       t: 1.0,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 1.0,
       label: { en: 'Product', es: 'Producto' },
       desc: {
         en: '2-methylpropene (an alkene) forms along with the now-protonated base. The carbon that was a cation is planar again, but now because it is part of a double bond.',
@@ -57,7 +81,7 @@ export const e1: ReactionModule = {
     },
   ],
   energy: {
-    curve: (x) => (0.06 + gauss(x, 0.5, 0.4, 0.14) + gauss(x, 0.22, 0.55, 0.05) + gauss(x, 0.78, 0.45, 0.05)) / 0.65,
+    curve,
     peaks: [
       { x: 0.22, label: { en: '‡₁', es: '‡₁' } },
       { x: 0.78, label: { en: '‡₂', es: '‡₂' } },

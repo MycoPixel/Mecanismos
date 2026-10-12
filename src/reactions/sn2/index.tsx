@@ -19,6 +19,8 @@ export const sn2: ReactionModule = {
   steps: [
     {
       t: 0.0,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.05,
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'The hydroxide ion approaches from the side opposite the bromine (backside attack), along the C–Br axis.',
@@ -26,7 +28,9 @@ export const sn2: ReactionModule = {
       },
     },
     {
-      t: 0.2,
+      t: 0.1,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.36,
       label: { en: 'Nucleophilic attack', es: 'Ataque nucleofílico' },
       desc: {
         en: 'The lone pair on oxygen begins attacking the electrophilic carbon while the C–Br bond starts to weaken.',
@@ -34,7 +38,9 @@ export const sn2: ReactionModule = {
       },
     },
     {
-      t: 0.5,
+      t: 0.4,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.62,
       label: { en: 'Transition state', es: 'Estado de transición' },
       desc: {
         en: 'The three hydrogens flatten out (trigonal geometry). Oxygen and bromine each show a partial, dashed bond to carbon at the same time — neither has left yet.',
@@ -42,7 +48,9 @@ export const sn2: ReactionModule = {
       },
     },
     {
-      t: 0.78,
+      t: 0.68,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.9,
       label: { en: 'Bromine leaves', es: 'Salida del bromo' },
       desc: {
         en: 'Only now does the bromine move away from carbon as bromide ion; its electrons had already shifted fully toward it during the previous plateau.',
@@ -51,6 +59,8 @@ export const sn2: ReactionModule = {
     },
     {
       t: 1.0,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 1.0,
       label: { en: 'Products', es: 'Productos' },
       desc: {
         en: 'Methanol forms. The hydrogens end up inverted relative to their original position: the configuration at carbon has flipped.',

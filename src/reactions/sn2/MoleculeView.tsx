@@ -16,7 +16,7 @@ const H_OFFSETS = [
   { dx: 50, dy: 34 },
 ];
 
-export function MoleculeView({ t }: MoleculeViewProps) {
+export function MoleculeView({ t, figure, viewBox }: MoleculeViewProps) {
   const oProg = smoothstep(clamp(t / 0.38, 0, 1));
   const Ox = lerp(O_FAR, O_NEAR, oProg);
   const Oy = C.y;
@@ -57,7 +57,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const showArrow2 = t >= a2Window[0] && t < 0.9;
 
   return (
-    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox={viewBox ?? '0 0 1215 567'} xmlns="http://www.w3.org/2000/svg">
       <g transform="scale(1.35)">
       {/* enlaces */}
       <line
@@ -96,7 +96,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
 
       {/* flechas de electrones */}
       {showArrow1 && (
-        <CurvedArrow
+        <CurvedArrow static={figure}
           p0={{ x: Ox + 26, y: Oy - 10 }}
           p1={{ x: (Ox + 26 + C.x - 12) / 2, y: Math.min(Oy - 10, C.y - 26) - 40 }}
           p2={{ x: C.x - 12, y: C.y - 26 }}
@@ -105,7 +105,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
         />
       )}
       {showArrow2 && (
-        <CurvedArrow
+        <CurvedArrow static={figure}
           p0={{ x: C.x + 14, y: C.y - 24 }}
           p1={{ x: (C.x + 14 + Brx - 26) / 2, y: Math.min(C.y - 24, Bry - 14) - 40 }}
           p2={{ x: Brx - 26, y: Bry - 14 }}

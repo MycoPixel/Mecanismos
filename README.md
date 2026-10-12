@@ -109,7 +109,7 @@ src/
     useLanguage.ts    Hook de idioma (autodetección + toggle EN/ES)
   i18n/
     strings.ts       Diccionario de texto fijo de la UI, por idioma
-  components/      Piezas de UI genéricas (controles, scrubber, descripción, pantalla inicial, toggles)
+  components/      Piezas de UI genéricas (controles, scrubber, lista de pasos, pantalla inicial, toggles)
   reactions/
     sn2/             Módulo de la reacción SN2
     sn1/             Módulo de la reacción SN1
@@ -185,6 +185,32 @@ el motor ni las demás reacciones para agregar una.
    En `peaks`, declará la `x` de cada estado de transición (o intermediario,
    con `below: true`) donde la curva realmente tiene su máximo o su mínimo;
    si la declarás lejos del ápice, la etiqueta queda desalineada.
+
+   Para un mecanismo de **dos etapas** no sumes gaussianas: dos campanas
+   anchas se solapan y levantan un bulto en el medio, así que el
+   intermediario queda como un máximo local (cuando tendría que ser el
+   mínimo) y aparecen valles espurios sin etiquetar. Usá `profileCurve` de
+   `engine/math.ts`, que interpola por tramos los puntos de control con
+   `smoothstep`: cada punto es exacto, los reactivos quedan en `e = 0` y las
+   etiquetas de `peaks` caen justo en el ápice.
+
+   ```js
+   const PROFILE = [
+     [0.0,  0.0],   // reactivos
+     [0.28, 1.0],   // ‡₁
+     [0.52, 0.3],   // intermediario: tiene que ser un MÍNIMO local
+     [0.78, 0.78],  // ‡₂
+     [1.0, -0.1],   // productos
+   ];
+   ```
+
+   El `t` de cada paso tiene que caer **dentro** de la ventana temporal de las
+   flechas que ese paso describe. Si el paso arranca después de que su flecha
+   ya se dibujó, el usuario ve la flecha con el subtítulo del paso anterior.
+   Así fue como se colaron las de SNAr: se dibujaban enteras durante el paso
+   "¿por qué importa el nitro?", que es una explicación sin animación. Al
+   revés también: la meseta de `speed` tiene que caer en el paso que
+   merece ser mirado (en SN1 y E1, sobre el carbocatión).
 
    La leyenda muestra por defecto tres ítems universales (par del
    nucleófilo/base, par del grupo saliente, enlace σ). Las reacciones de

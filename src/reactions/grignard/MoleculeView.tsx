@@ -87,7 +87,7 @@ const C_ME_UY = (ME_FINAL.y - C.y) / C_ME_LEN;
 // Doble línea del C=O: es vertical, así que la perpendicular es horizontal.
 const PI_OFFSET = 7;
 
-export function MoleculeView({ t }: MoleculeViewProps) {
+export function MoleculeView({ t, figure, viewBox }: MoleculeViewProps) {
   // ---- el reactivo de Grignard llega al flanco del carbonilo ----
   const travel = smoothstep(clamp((t - 0.02) / 0.18, 0, 1)); // 0.02 → 0.20
   const Mx = lerp(ME_START.x, ME_FINAL.x, travel);
@@ -192,7 +192,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const a4head = { x: W_O_PRE.x + ux * 26, y: W_O_PRE.y + uy * 26 };
 
   return (
-    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox={viewBox ?? '0 0 1215 567'} xmlns="http://www.w3.org/2000/svg">
       <g transform="scale(1.35)">
       {/* enlaces del esqueleto */}
       <line x1={C.x} y1={C.y} x2={O.x} y2={O.y} stroke="var(--bond)" strokeWidth={3} />
@@ -262,17 +262,17 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       {showAdd && (
         <>
           {/* par libre del carbanión → carbono del carbonilo */}
-          <CurvedArrow p0={a1tail} p1={a1p1} p2={a1head} progress={addProg} color="var(--e-in)" />
+          <CurvedArrow static={figure} p0={a1tail} p1={a1p1} p2={a1head} progress={addProg} color="var(--e-in)" />
           {/* los electrones π del C=O pasan al oxígeno */}
-          <CurvedArrow p0={a2tail} p1={a2p1} p2={a2head} progress={addProg} color="var(--e-in)" />
+          <CurvedArrow static={figure} p0={a2tail} p1={a2p1} p2={a2head} progress={addProg} color="var(--e-in)" />
         </>
       )}
       {showWork && (
         <>
           {/* par del alcóxido → H del agua */}
-          <CurvedArrow p0={a3tail} p1={a3p1} p2={a3head} progress={workProg} color="var(--e-in)" />
+          <CurvedArrow static={figure} p0={a3tail} p1={a3p1} p2={a3head} progress={workProg} color="var(--e-in)" />
           {/* enlace O–H del agua → su oxígeno (se regenera el hidróxido) */}
-          <CurvedArrow p0={a4tail} p1={{ x: (a4tail.x + a4head.x) / 2 + 18, y: (a4tail.y + a4head.y) / 2 }} p2={a4head} progress={workProg} color="var(--e-in)" />
+          <CurvedArrow static={figure} p0={a4tail} p1={{ x: (a4tail.x + a4head.x) / 2 + 18, y: (a4tail.y + a4head.y) / 2 }} p2={a4head} progress={workProg} color="var(--e-in)" />
         </>
       )}
 

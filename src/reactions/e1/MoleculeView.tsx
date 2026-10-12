@@ -41,7 +41,7 @@ function spreadOf(t: number): number {
   return 1.0 - 0.45 * smoothstep((t - 0.62) / 0.38);
 }
 
-export function MoleculeView({ t }: MoleculeViewProps) {
+export function MoleculeView({ t, figure, viewBox }: MoleculeViewProps) {
   // ---- fase 1: ionización (idéntica a SN1) ----
   const brProg = smoothstep(clamp(t / 0.42, 0, 1));
   const Brx = lerp(BR_NEAR, BR_FAR, brProg);
@@ -172,7 +172,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
   const perpY = (dirX / dirLen) * 7;
 
   return (
-    <svg viewBox="0 0 1215 567" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox={viewBox ?? '0 0 1215 567'} xmlns="http://www.w3.org/2000/svg">
       <g transform="scale(1.35)">
       {/* enlaces */}
       <line x1={C.x} y1={C.y} x2={Brx} y2={Bry} stroke="var(--bond)" strokeWidth={3} opacity={brBondOpacity} />
@@ -213,7 +213,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
 
       {/* flechas */}
       {showArrow1 && (
-        <CurvedArrow
+        <CurvedArrow static={figure}
           p0={cbondTail}
           p1={{ x: (cbondTail.x + cbondHead.x) / 2, y: Math.min(cbondTail.y, cbondHead.y) - cbondBow }}
           p2={cbondHead}
@@ -222,7 +222,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
         />
       )}
       {showElimArrow && (
-        <CurvedArrow
+        <CurvedArrow static={figure}
           p0={{ x: (betaC.x + HleaveOrigin.x) / 2, y: (betaC.y + HleaveOrigin.y) / 2 }}
           p1={{ x: (betaC.x + C.x) / 2 + 26, y: (betaC.y + C.y) / 2 - 34 }}
           p2={{ x: (betaC.x + C.x) / 2, y: (betaC.y + C.y) / 2 - 4 }}
@@ -232,7 +232,7 @@ export function MoleculeView({ t }: MoleculeViewProps) {
       )}
 
       {showBaseArrow && (
-        <CurvedArrow
+        <CurvedArrow static={figure}
           p0={baseAttackTail}
           p1={{
             x: (baseAttackTail.x + baseAttackHead.x) / 2,

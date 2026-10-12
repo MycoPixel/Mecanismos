@@ -9,6 +9,13 @@ interface CurvedArrowProps {
   color: string;
   /** Radio del punto que representa el par de electrones viajando. */
   dotRadius?: number;
+  /**
+   * Modo figura: dibuja la flecha como en un libro — trazo completo y punta,
+   * sin el punto de electrón viajero. El punto existe para Suggestar movimiento
+   * durante la reproducción; en una figura estática sólo estorba, porque cae
+   * justo encima de la punta.
+   */
+  static?: boolean;
 }
 
 /**
@@ -18,7 +25,7 @@ interface CurvedArrowProps {
  * ~18% del trazo, orientada según la tangente real en ese punto — nunca
  * aparece antes de que la línea haya llegado.
  */
-export function CurvedArrow({ p0, p1, p2, progress, color, dotRadius = 5 }: CurvedArrowProps) {
+export function CurvedArrow({ p0, p1, p2, progress, color, dotRadius = 5, static: isStatic = false }: CurvedArrowProps) {
   const reveal = smoothstep(progress);
   if (reveal <= 0) return null;
 
@@ -44,7 +51,7 @@ export function CurvedArrow({ p0, p1, p2, progress, color, dotRadius = 5 }: Curv
         strokeDasharray={totalLen}
         strokeDashoffset={totalLen - drawnLen}
       />
-      <circle cx={tip.x} cy={tip.y} r={dotRadius} fill={color} />
+      {!isStatic && <circle cx={tip.x} cy={tip.y} r={dotRadius} fill={color} />}
       <polygon
         points="0,0 -11,-4.5 -11,4.5"
         fill={color}

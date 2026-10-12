@@ -1,6 +1,27 @@
-import { gauss } from '../../engine/math';
+import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
 import { MoleculeView } from './MoleculeView';
+
+// SN1 y E1 comparten carbocatión, así que comparten perfil: misma curva, misma
+// historia. Puntos de control porque lo que hay que ver son DOS barreras y un
+// valle real en el medio — el carbocatión es un intermediario, no un estado de
+// transición, y el texto del paso 3 lo dice explícitamente. Con gaussianas ese
+// valle no existía: la curva tenía un máximo local en t=0.5 y la etiqueta
+// "carbocation" quedaba sobre un bump, no sobre un mínimo.
+const PROFILE: readonly (readonly [number, number])[] = [
+  [0.0, 0.0],
+  // La ionización es el paso lento y el controlante: primera barrera, la más alta.
+  [0.22, 1.0],
+  // El carbocatión queda POR ENCIMA de los reactivos — la ionización es
+  // endergónica — y por debajo de las dos barreras: un mínimo real.
+  [0.5, 0.42],
+  // Segunda barrera, más baja: el carbocatión ya está formado y es reactivo.
+  [0.78, 0.86],
+  // Los productos quedan un poco por debajo: se rompe C–Br y se forma C–O.
+  [1.0, -0.06],
+];
+
+const curve = profileCurve(PROFILE);
 
 export const sn1: ReactionModule = {
   key: 'sn1',
@@ -20,6 +41,8 @@ export const sn1: ReactionModule = {
   steps: [
     {
       t: 0.0,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.02,
       label: { en: 'Reactant', es: 'Reactivo' },
       desc: {
         en: 'Tert-butyl bromide, with a tetrahedral central carbon. Unlike SN2, the nucleophile is not yet involved.',
@@ -27,7 +50,9 @@ export const sn1: ReactionModule = {
       },
     },
     {
-      t: 0.2,
+      t: 0.1,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.19,
       label: { en: 'Ionization', es: 'Ionización' },
       desc: {
         en: 'The C–Br bond breaks heterolytically: bromine takes the electron pair and leaves on its own.',
@@ -35,7 +60,9 @@ export const sn1: ReactionModule = {
       },
     },
     {
-      t: 0.48,
+      t: 0.34,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.5,
       label: { en: 'Carbocation (intermediate)', es: 'Carbocatión (intermedio)' },
       desc: {
         en: 'The carbon becomes planar (sp²), with an empty p orbital perpendicular to that plane. This is a real intermediate and the slow, rate-determining step.',
@@ -43,7 +70,9 @@ export const sn1: ReactionModule = {
       },
     },
     {
-      t: 0.75,
+      t: 0.66,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 0.9,
       label: { en: 'Nucleophilic attack', es: 'Ataque nucleofílico' },
       desc: {
         en: 'Hydroxide attacks the empty p orbital from one of the two faces. The other face is equally available, which produces racemization if the carbon were a stereocenter.',
@@ -52,6 +81,8 @@ export const sn1: ReactionModule = {
     },
     {
       t: 1.0,
+      // instante congelado para la figura del paso (ver ReactionStep.figureT)
+      figureT: 1.0,
       label: { en: 'Product', es: 'Producto' },
       desc: {
         en: 'The tertiary alcohol forms and the carbon becomes tetrahedral again, now with oxygen in place of bromine.',
@@ -60,7 +91,7 @@ export const sn1: ReactionModule = {
     },
   ],
   energy: {
-    curve: (x) => (0.06 + gauss(x, 0.5, 0.4, 0.14) + gauss(x, 0.22, 0.55, 0.05) + gauss(x, 0.78, 0.45, 0.05)) / 0.65,
+    curve,
     peaks: [
       { x: 0.22, label: { en: '‡₁', es: '‡₁' } },
       { x: 0.78, label: { en: '‡₂', es: '‡₂' } },
