@@ -125,5 +125,9 @@ export const grignard: ReactionModule = {
       es: 'Carga negativa en el oxígeno: el alcóxido, antes del trabajo final',
     },
   ],
+  scheme: [
+    { left: 1, right: 2 },
+    { left: 3, right: 4, note: { en: 'H₂O', es: 'H₂O' } },
+  ],
   MoleculeView,
 };

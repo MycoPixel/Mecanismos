@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import type { MoleculeViewProps } from '../engine/types';
+import { HideArrowsContext } from '../engine/arrowsContext';
 
 /** Margen en unidades de usuario alrededor del contenido, para que nada quede pegado al borde. */
 const PAD = 14;
@@ -11,6 +12,12 @@ interface StepFigureProps {
   /** Etiqueta del paso, para el texto alternativo. */
   label: string;
   figureLabel: string;
+  /**
+   * Panel "resultado" del esquema de libro: dibujar la estructura SIN flechas.
+   * Lo resuelve el contexto HideArrows (CurvedArrow lo consume), pero el
+   * proveedor vive acá para que cada panel decida de forma independiente.
+   */
+  hideArrows?: boolean;
 }
 
 /**
@@ -60,7 +67,7 @@ function contentBox(g: SVGGraphicsElement): DOMRect | null {
  * El recorte se pasa a la propia MoleculeView en vez de envolverla en otro
  * `<svg>`: un SVG anidado con su propio viewBox no se renderiza bien.
  */
-export function StepFigure({ MoleculeView, t, label, figureLabel }: StepFigureProps) {
+export function StepFigure({ MoleculeView, t, label, figureLabel, hideArrows }: StepFigureProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [viewBox, setViewBox] = useState<string | null>(null);
 
@@ -72,9 +79,14 @@ export function StepFigure({ MoleculeView, t, label, figureLabel }: StepFigurePr
     setViewBox(`${box.x - PAD} ${box.y - PAD} ${box.width + PAD * 2} ${box.height + PAD * 2}`);
   }, [t]);
 
-  return (
+  const view = (
     <div className="step-figure" ref={wrapRef} role="img" aria-label={`${figureLabel}: ${label}`}>
       <MoleculeView t={t} figure viewBox={viewBox ?? undefined} />
     </div>
   );
+
+  // El proveedor va por panel, no por página: en una misma fila del esquema
+  // conviven la figura CON flechas (izquierda) y el resultado SIN ellas.
+  if (!hideArrows) return view;
+  return <HideArrowsContext.Provider value={true}>{view}</HideArrowsContext.Provider>;
 }

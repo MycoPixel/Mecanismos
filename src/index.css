@@ -12,6 +12,7 @@
   --nitrogen: #4A7FD4; --nitrogen-stroke: #86B4F0;
   --magnesium: #6E9B87; --magnesium-stroke: #A9CDBB;
   --bromine: #B5603F; --bromine-stroke: #E08B63;
+  --chlorine: #3E9E63; --chlorine-stroke: #7FD9A4;
   --bond: #4A5468;
   --e-in: #57E1C9;
   --e-out: #F5B04D;
@@ -32,6 +33,7 @@
   --nitrogen: #3D6DB8; --nitrogen-stroke: #1F4677;
   --magnesium: #5C8574; --magnesium-stroke: #33544A;
   --bromine: #B5603F; --bromine-stroke: #8A4A31;
+  --chlorine: #3E9E63; --chlorine-stroke: #2A6B44;
   --bond: #8891A6;
   --e-in: #0E9C86;
   --e-out: #B36B12;
@@ -375,3 +377,112 @@ button.action:disabled:hover { border-color: var(--panel-border); }
   transition: opacity .3s ease;
 }
 .badge.show { opacity: 1; }
+
+/* ===== Vista en dos modos: simulación animada vs esquema de libro ===== */
+
+/* Segmentado bajo la ecuación: elige cómo leer el mecanismo. */
+.mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0 0 20px;
+  background: var(--panel);
+}
+.mode-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+  white-space: nowrap;
+}
+.mode-btn:hover { color: var(--text); }
+.mode-btn.active { background: var(--e-in); color: #04241F; }
+
+/* ----- Esquema de libro: el mecanismo completo, una fila por paso ----- */
+.scheme { margin-top: 4px; }
+.scheme-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 21px;
+  margin: 0 0 4px;
+}
+.scheme-hint { color: var(--text-muted); font-size: 14px; margin: 0 0 10px; line-height: 1.55; }
+
+.scheme-list { list-style: none; margin: 0; padding: 0; }
+.scheme-row {
+  padding: 16px 0 20px;
+  border-bottom: 1px dashed var(--panel-border);
+}
+.scheme-row:last-child { border-bottom: none; }
+
+/* fila: figura con flechas | flecha de transformación | resultado */
+.scheme-figs {
+  display: grid;
+  grid-template-columns: 1fr 96px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+/* las figuras viven en .step-figure (reuso total del recorte de viewBox);
+   acá sólo se re-tamaño para que la fila sea compacta */
+.scheme-cell .step-figure { height: 170px; margin: 0; }
+@media (max-width: 900px) { .scheme-cell .step-figure { height: 140px; } }
+
+.scheme-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.scheme-arrow svg { width: 100%; max-width: 84px; height: auto; }
+.scheme-note {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--e-out);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* etiqueta de la fila: número + nombre del paso, como pie de figura */
+.scheme-cap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 10px;
+}
+.scheme-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--e-in);
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  border-radius: 999px;
+  min-width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.scheme-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 15.5px;
+  color: var(--text);
+  min-width: 0;
+}
+
+/* en angosto: los paneles se apilan y la flecha gira hacia abajo,
+   como un esquema vertical de pizarra */
+@media (max-width: 860px) {
+  .scheme-figs { grid-template-columns: 1fr; gap: 4px; }
+  .scheme-arrow { padding: 2px 0; }
+  .scheme-arrow svg { transform: rotate(90deg); max-width: 64px; }
+}

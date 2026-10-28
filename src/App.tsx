@@ -9,13 +9,19 @@ import { PlaybackControls } from './components/PlaybackControls';
 import { ThemeToggle } from './components/ThemeToggle';
 import { LanguageToggle } from './components/LanguageToggle';
 import { Home } from './components/Home';
+import { BookScheme } from './components/BookScheme';
 import { tr } from './i18n/strings';
 
 type Screen = 'home' | 'sim';
+/** Las dos vistas de una reacción: animación sincronizada o esquema de libro estático. */
+type ViewMode = 'anim' | 'scheme';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [activeKey, setActiveKey] = useState(DEFAULT_REACTION_KEY);
+  // El modo de vista sobrevive al cambio de reacción: si estás leyendo
+  // esquemas, el próximo mecanismo también abre como esquema.
+  const [viewMode, setViewMode] = useState<ViewMode>('anim');
   const active = REACTIONS_BY_KEY[activeKey];
   const { t, playing, play, stop, reset, seek, tweenTo } = usePlayback(active.speed);
   const { choice: themeChoice, cycle: cycleTheme } = useTheme();
@@ -44,11 +50,12 @@ export default function App() {
   // en scroll 0 el bloque todavía está en su sitio de flujo y se lleva 765px de
   // los 900 de la ventana: no queda altura para leer el primer paso. Va en un
   // efecto y no en el click porque el DOM todavía es el de la pantalla anterior.
+  // En modo esquema no hay #stage (la página es un scroll plano): sin salto.
   useEffect(() => {
-    if (screen !== 'sim') return;
+    if (screen !== 'sim' || viewMode !== 'anim') return;
     const stage = document.getElementById('stage');
     window.scrollTo({ top: stage ? Math.max(0, stage.offsetTop - 10) : 0 });
-  }, [screen, activeKey]);
+  }, [screen, activeKey, viewMode]);
 
   // Índice del paso activo: el último cuyo t ya se alcanzó.
   const stepIndex = active.steps.reduce((acc, s, i) => (t >= s.t - 0.001 ? i : acc), 0);
@@ -86,6 +93,9 @@ export default function App() {
         }
         if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
       }
+      // En modo esquema no hay animación que controlar: los atajos quedan
+      // muertos ahí (viewMode llega como dependencia del efecto).
+      if (viewMode !== 'anim') return;
       if (e.key === ' ') {
         e.preventDefault();
         if (playing) stop();
@@ -100,7 +110,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [playing, play, stop, stepBy]);
+  }, [playing, play, stop, stepBy, viewMode]);
 
   const MoleculeView = active.MoleculeView;
   const badge = active.badge?.(t);
@@ -138,6 +148,29 @@ export default function App() {
           <h1 dangerouslySetInnerHTML={{ __html: active.title[lang] }} />
           <p className="equation" dangerouslySetInnerHTML={{ __html: active.equation[lang] }} />
 
+          <div className="mode-toggle" role="tablist" aria-label={tr('modeToggleTitle', lang)} title={tr('modeToggleTitle', lang)}>
+            <button
+              role="tab"
+              aria-selected={viewMode === 'anim'}
+              className={`mode-btn${viewMode === 'anim' ? ' active' : ''}`}
+              onClick={() => setViewMode('anim')}
+            >
+              {tr('modeAnim', lang)}
+            </button>
+            <button
+              role="tab"
+              aria-selected={viewMode === 'scheme'}
+              className={`mode-btn${viewMode === 'scheme' ? ' active' : ''}`}
+              onClick={() => setViewMode('scheme')}
+            >
+              {tr('modeScheme', lang)}
+            </button>
+          </div>
+
+          {viewMode === 'scheme' ? (
+            <BookScheme reaction={active} lang={lang} />
+          ) : (
+            <>
           <div id="stage" className="stage-sticky">
             <div className="panel">
               <div className="stage-grid">
@@ -203,6 +236,8 @@ export default function App() {
             badge={badge}
             lang={lang}
           />
+            </>
+          )}
         </>
       )}
     </div>

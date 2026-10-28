@@ -107,5 +107,9 @@ export const sn1: ReactionModule = {
     visible: t > 0.4 && t < 0.92,
   }),
   extraLegend: [{ en: 'Empty p orbital (SN1 intermediate)', es: 'Orbital p vacío (intermedio de SN1)' }],
+  scheme: [
+    { left: 1, right: 2 },
+    { left: 3, right: 4 },
+  ],
   MoleculeView,
 };

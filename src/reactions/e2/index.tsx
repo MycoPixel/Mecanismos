@@ -79,5 +79,8 @@ export const e2: ReactionModule = {
     },
     visible: t > 0.36 && t < 0.76,
   }),
+  scheme: [
+    { left: 2, right: 4 },
+  ],
   MoleculeView,
 };

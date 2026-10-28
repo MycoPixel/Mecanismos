@@ -1,4 +1,5 @@
 import { paramAtArcLength, quadPoint, smoothstep, tangentAngleDeg, type Point } from './math';
+import { useHideArrows } from './arrowsContext';
 
 interface CurvedArrowProps {
   p0: Point;
@@ -16,6 +17,12 @@ interface CurvedArrowProps {
    * justo encima de la punta.
    */
   static?: boolean;
+  /**
+   * Media cabeza ("pez", fishhook): se mueve UN solo electrón, no un par.
+   * Es la convención de los mecanismos radicalarios (homólisis, abstracción
+   * de H por un radical, etc.). La punta lleva una sola aleta en vez de dos.
+   */
+  half?: boolean;
 }
 
 /**
@@ -25,7 +32,12 @@ interface CurvedArrowProps {
  * ~18% del trazo, orientada según la tangente real en ese punto — nunca
  * aparece antes de que la línea haya llegado.
  */
-export function CurvedArrow({ p0, p1, p2, progress, color, dotRadius = 5, static: isStatic = false }: CurvedArrowProps) {
+export function CurvedArrow({ p0, p1, p2, progress, color, dotRadius = 5, static: isStatic = false, half = false }: CurvedArrowProps) {
+  // El esquema de libro pide paneles "resultado": estructura desnuda, sin
+  // flechas. El contexto viene del panel derecho de BookScheme y acá —el
+  // único punto por el que pasa toda flecha— se corta el dibujo.
+  if (useHideArrows()) return null;
+
   const reveal = smoothstep(progress);
   if (reveal <= 0) return null;
 
@@ -52,8 +64,9 @@ export function CurvedArrow({ p0, p1, p2, progress, color, dotRadius = 5, static
         strokeDashoffset={totalLen - drawnLen}
       />
       {!isStatic && <circle cx={tip.x} cy={tip.y} r={dotRadius} fill={color} />}
+      {/* par completo: dos aletas simétricas; pez: una sola aleta */}
       <polygon
-        points="0,0 -11,-4.5 -11,4.5"
+        points={half ? "0,0 -11,-4.5 0,0" : "0,0 -11,-4.5 -11,4.5"}
         fill={color}
         opacity={headOpacity}
         transform={`translate(${tip.x},${tip.y}) rotate(${angle})`}

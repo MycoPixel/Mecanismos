@@ -50,6 +50,33 @@ export interface EnergyProfile {
   peaks: EnergyPeak[];
 }
 
+/**
+ * Una fila del esquema de libro (BookScheme): un paso con flechas a la
+ * izquierda y el estado resultante, limpio, a la derecha.
+ *
+ * `left` y `right` son ÍNDICES dentro de `steps`, no instantes: así el esquema
+ * se mantiene correcto aunque se retoque la coreografía (los `figureT`). El
+ * panel izquierdo se congela en `steps[left].figureT` (flechas completas) y el
+ * derecho en `steps[right].figureT` (estado asentado; el contexto HideArrows
+ * apaga las flechas que ese instante pudiera tener).
+ */
+export interface SchemeRow {
+  /** Índice del paso con flechas (panel izquierdo). */
+  left: number;
+  /** Índice del paso-estado resultante (panel derecho). Si falta, t = 1. */
+  right?: number;
+  /**
+   * Instante explícito para el panel derecho, para los casos en que ningún
+   * paso-estado captura el intermedio (ej. michael: el enolato post-ataque
+   * vive entre dos pasos). Gana contra `right`.
+   */
+  rightT?: number;
+  /** Anotación sobre la flecha, al estilo de libro: "–H₂O", "hν", "H₂O". */
+  note?: LocalizedText;
+  /** Etiqueta propia de la fila; por defecto se usa `steps[left].label`. */
+  label?: LocalizedText;
+}
+
 /** Props que recibe el componente visual de cada reacción. */
 export interface MoleculeViewProps {
   /** Coordenada de reacción actual, 0 (reactivos) a 1 (productos). */
@@ -114,5 +141,13 @@ export interface ReactionModule {
    * el orbital p vacío del carbocatión, que no aplica a SN2.
    */
   extraLegend?: LocalizedText[];
+  /**
+   * Filas del esquema de libro: la versión estática, "como en un libro", del
+   * mecanismo completo. Si falta, BookScheme cae a un modo automático (una
+   * fila por paso) que sirve de red, pero conviene autorarlo: marcando qué
+   * pasos son cinéticos (con flechas) y cuáles son estados (intermedios o
+   * producto), el esquema queda mucho más prolijo.
+   */
+  scheme?: SchemeRow[];
   MoleculeView: ComponentType<MoleculeViewProps>;
 }

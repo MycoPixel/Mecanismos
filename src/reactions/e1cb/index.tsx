@@ -104,5 +104,9 @@ export const e1cb: ReactionModule = {
   extraLegend: [
     { en: 'Enolate: one negative charge, shared between the α-carbon and the carbonyl oxygen', es: 'Enolato: una sola carga negativa, repartida entre el carbono α y el oxígeno del carbonilo' },
   ],
+  scheme: [
+    { left: 1, right: 2 },
+    { left: 3, right: 4 },
+  ],
   MoleculeView,
 };

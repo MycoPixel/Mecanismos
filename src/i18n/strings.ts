@@ -22,6 +22,18 @@ export const UI = {
     es: 'Scrolleá para recorrer la reacción — la animación te sigue. O presioná reproducir y leé junto con ella.',
   },
   stepFigureLabel: { en: 'Structure with curved arrows', es: 'Estructura con flechas curvas' },
+  modeAnim: { en: '⚡ Simulation', es: '⚡ Simulación' },
+  modeScheme: { en: '📖 Book scheme', es: '📖 Esquema de libro' },
+  modeToggleTitle: {
+    en: 'Same mechanism, two views: animated simulation or the full textbook scheme at once',
+    es: 'El mismo mecanismo, dos vistas: simulación animada o el esquema completo de libro de una vez',
+  },
+  schemeTitle: { en: 'The complete mechanism, as in a book', es: 'El mecanismo completo, como en un libro' },
+  schemeHint: {
+    en: 'Every step in sequence: curved arrows over the reacting structure (left) and the result of that step (right). Scroll to read the whole mechanism in one page.',
+    es: 'Todos los pasos en secuencia: las flechas curvas sobre la estructura que reacciona (izquierda) y el resultado de ese paso (derecha). Scrolleá para leer el mecanismo entero en una página.',
+  },
+  schemeResultLabel: { en: 'Resulting structure', es: 'Estructura resultante' },
   prevStep: { en: '◀ Step', es: '◀ Paso' },
   nextStep: { en: 'Step ▶', es: 'Paso ▶' },
   prevStepHint: { en: 'Previous step (←)', es: 'Paso anterior (←)' },
