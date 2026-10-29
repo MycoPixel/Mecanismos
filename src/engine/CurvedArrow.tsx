@@ -66,7 +66,7 @@ export function CurvedArrow({ p0, p1, p2, progress, color, dotRadius = 5, static
       {!isStatic && <circle cx={tip.x} cy={tip.y} r={dotRadius} fill={color} />}
       {/* par completo: dos aletas simétricas; pez: una sola aleta */}
       <polygon
-        points={half ? "0,0 -11,-4.5 0,0" : "0,0 -11,-4.5 -11,4.5"}
+        points={half ? "0,0 -11,-4.5 -8,0" : "0,0 -11,-4.5 -11,4.5"}
         fill={color}
         opacity={headOpacity}
         transform={`translate(${tip.x},${tip.y}) rotate(${angle})`}

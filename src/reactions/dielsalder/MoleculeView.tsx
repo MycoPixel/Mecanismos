@@ -83,19 +83,21 @@ export function MoleculeView({ t, figure, viewBox }: MoleculeViewProps) {
   const p34a = o34(C3);
   const p34b = o34(C4);
 
-  // ---- geometría de las flechas (todas sobre las posiciones finales) ----
-  // A1: π(C1=C2) → σ C1–C6. Cola sobre el π izquierdo, cabeza al medio de C1–C6.
-  const a1tail = { x: p12a.x, y: p12a.y - 2 };
-  const a1head = { x: mid(C1, C6).x - 8, y: mid(C1, C6).y + 6 };
-  const a1p1 = { x: (a1tail.x + a1head.x) / 2 - 26, y: (a1tail.y + a1head.y) / 2 + 2 };
-  // A2: π(C5=C6) → π(C2=C3). Cola sobre el π del dienófilo, cabeza sobre el futuro π.
-  const a2tail = { x: mid(C5d, C6d).x + 8, y: mid(C5d, C6d).y - PI_OFF };
-  const a2head = { x: mid(C2, C3).x, y: C2.y - PI_OFF - 2 };
-  const a2p1 = { x: (a2tail.x + a2head.x) / 2 + 12, y: (a2tail.y + a2head.y) / 2 - 2 };
-  // A3: π(C3=C4) → σ C4–C5.
-  const a3tail = { x: p34b.x, y: p34b.y + 2 };
-  const a3head = { x: mid(C4, C5d).x + 8, y: mid(C4, C5d).y + 6 };
-  const a3p1 = { x: (a3tail.x + a3head.x) / 2 + 26, y: (a3tail.y + a3head.y) / 2 + 2 };
+  // ---- geometría de las flechas (circuito cíclico continuo cerrado de 6 electrones) ----
+  // A1: π(C1=C2) → σ C1–C6 (sube por la izquierda)
+  const a1tail = { x: (C1.x + C2.x) / 2 - 9, y: (C1.y + C2.y) / 2 + 3 };
+  const a1head = { x: mid(C1, C6d).x - 7, y: mid(C1, C6d).y };
+  const a1p1 = { x: a1tail.x - 22, y: (a1tail.y + a1head.y) / 2 };
+
+  // A2: π(C6=C5) → σ C5–C4 (avanza por arriba hacia la derecha)
+  const a2tail = { x: mid(C5d, C6d).x + 5, y: C5d.y - PI_OFF - 2 };
+  const a2head = { x: mid(C5d, C4).x + 7, y: mid(C5d, C4).y };
+  const a2p1 = { x: C5d.x + 12, y: C5d.y - PI_OFF - 4 };
+
+  // A3: π(C3=C4) → π(C2=C3) (gira por abajo hacia el nuevo doble enlace central)
+  const a3tail = { x: (C3.x + C4.x) / 2 + 9, y: (C3.y + C4.y) / 2 + 3 };
+  const a3head = { x: mid(C2, C3).x, y: C2.y - PI_OFF - 1 };
+  const a3p1 = { x: C3.x + 10, y: C3.y + 16 };
 
   return (
     <svg viewBox={viewBox ?? '0 0 1215 567'} xmlns="http://www.w3.org/2000/svg">

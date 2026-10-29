@@ -50,10 +50,10 @@ export const bromonium: ReactionModule = {
       t: 0.12,
       // instante congelado para la figura del paso (ver ReactionStep.figureT)
       figureT: 0.42,
-      label: { en: 'The π bond attacks the nearest bromine', es: 'El enlace π ataca al bromo más cercano' },
+      label: { en: 'Concerted addition: formation of the bromonium bridge', es: 'Adición concertada: formación del puente bromonio' },
       desc: {
-        en: 'Two arrows, one concerted step: the π pair attacks the near bromine, and the Br–Br pair leaves with the far bromine. But notice what the π pair does NOT do: it does not settle onto one carbon as a C–Br bond. Instead the same pair ends up shared between BOTH carbons and the bromine — a three-center bond. The Br bridges the two carbons instead of bonding to just one.',
-        es: 'Dos flechas, un solo paso concertado: el par π ataca al bromo cercano y el par del Br–Br se va con el bromo lejano. Pero fijate lo que el par π NO hace: no se acomoda sobre un solo carbono como enlace C–Br. En cambio, el mismo par queda compartido entre LOS DOS carbonos y el bromo — un enlace de tres centros. El Br puentea los dos carbonos en lugar de enlazarse a uno solo.',
+        en: 'Three arrows, one concerted step: the alkene π pair attacks the near bromine, a lone pair from that same bromine simultaneously back-donates to the adjacent carbon to close the three-membered ring, and the Br–Br pair leaves with the far bromine as bromide (Br⁻). The back-donation delivers a stable cyclic bromonium bridge with two full covalent bonds, completely avoiding an open carbocation.',
+        es: 'Tres flechas, un solo paso concertado: el par π del alqueno ataca al bromo cercano, un par solitario de ese mismo bromo ataca simultáneamente al carbono vecino para cerrar el anillo de tres miembros, y el par del enlace Br–Br se marcha con el bromo lejano como bromuro (Br⁻). Esta retrodonación genera un puente bromonio cíclico estable con dos enlaces covalentes completos, evitando un carbocatión abierto.',
       },
     },
     {

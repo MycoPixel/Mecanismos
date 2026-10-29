@@ -59,8 +59,8 @@ export const wittig: ReactionModule = {
       figureT: 0.62,
       label: { en: 'Cyclization: the oxaphosphetane', es: 'Ciclación: el oxafosfetano' },
       desc: {
-        en: 'Opposite charges attract, and here they are tethered to the same molecule: the alkoxide O⁻ folds around and bonds to the P⁺, closing a strained four-membered ring — the oxaphosphetane. One arrow, intramolecular, fast. This little square of atoms (O–C–C–P) is the trademark intermediate of the Wittig; it was proposed on paper years before anyone managed to see one.',
-        es: 'Las cargas opuestas se atraen, y acá están atadas a la misma molécula: el alcóxido O⁻ se pliega y se enlaza al P⁺, cerrando un anillo tensionado de cuatro miembros — el oxafosfetano. Una flecha, intramolecular, rápida. Este cuadradito de átomos (O–C–C–P) es el intermediario distintivo de la Wittig; se propuso sobre el papel años antes de que alguien lograra ver uno.',
+        en: 'Opposite charges attract, and here they are tethered to the same molecule: the alkoxide O⁻ folds around and bonds to the P⁺, closing a strained four-membered ring — the oxaphosphetane. (Historical note: while Wittig originally proposed this stepwise betaine pathway, modern low-temperature NMR studies by Vedejs show that under salt-free conditions the oxaphosphetane often forms directly via a [2+2] cycloaddition).',
+        es: 'Las cargas opuestas se atraen, y acá están atadas a la misma molécula: el alcóxido O⁻ se pliega y se enlaza al P⁺, cerrando un anillo tensionado de cuatro miembros — el oxafosfetano. (Nota histórica: aunque Wittig propuso inicialmente esta ruta por etapas vía betaína, los estudios modernos de RMN a baja temperatura de Vedejs demostraron que en ausencia de sales de litio el oxafosfetano se forma directamente mediante cicloadición [2+2]).',
       },
     },
     {

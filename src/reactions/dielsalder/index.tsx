@@ -56,8 +56,8 @@ export const dielsalder: ReactionModule = {
       figureT: 0.7,
       label: { en: 'Concerted: one cyclic transition state', es: 'Concertada: un solo ET cíclico' },
       desc: {
-        en: 'Three arrows, one step, zero intermediates: the π of the diene\'s left end becomes the σ bond to the dienophile, the dienophile\'s π slides inward to become the ring\'s surviving C=C, and the diene\'s right π becomes the other σ. All three events are one event — if one bond does not form, none does. This is symmetry-allowed thermally precisely because six electrons close the loop in phase.',
-        es: 'Tres flechas, un paso, cero intermedios: el π del extremo izquierdo del dieno se vuelve el σ hacia el dienófilo, el π del dienófilo se corre hacia adentro y queda como el C=C que sobrevive en el anillo, y el π derecho del dieno se vuelve el otro σ. Los tres eventos son un solo evento — si un enlace no se forma, no se forma ninguno. Está permitida térmicamente, por simetría, justo porque seis electrones cierran el circuito en fase.',
+        en: 'Three arrows flowing in a continuous cyclic loop: the diene\'s left π bond reaches out to form the left σ bond (C1–C6), the dienophile\'s π bond attacks the right end to form the second σ bond (C5–C4), and the diene\'s right π bond shifts into the center to become the ring\'s new C=C double bond (C2=C3). All three events are one single concerted pericyclic event: six π electrons cycling in phase without intermediates or formal charges.',
+        es: 'Tres flechas que fluyen en un circuito cíclico continuo: el enlace π izquierdo del dieno forma el nuevo enlace σ (C1–C6), el enlace π del dienófilo ataca el extremo derecho formando el segundo enlace σ (C5–C4), y el enlace π derecho del dieno se desplaza al centro convirtiéndose en el nuevo doble enlace C=C del anillo (C2=C3). Los tres movimientos ocurren en un único evento pericíclico concertado: seis electrones ciclando en fase sin intermedios ni cargas formales.',
       },
     },
     {

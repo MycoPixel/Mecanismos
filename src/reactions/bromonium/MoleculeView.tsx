@@ -80,11 +80,15 @@ export function MoleculeView({ t, figure, viewBox }: MoleculeViewProps) {
   const brA3rdLP = 1 - addProg;
 
   // ---- geometría de las flechas ----
-  // Flecha 1: π(C1=C2) → Br_a. Cola sobre el enlace doble, cabeza fija debajo
-  // del Br_a en su posición final de puente.
+  // Flecha 1: π(C1=C2) → Br_a.
   const a1tail = { x: (C1.x + C2.x) / 2 + 8, y: C1.y - 10 };
-  const a1head = { x: BR_A_FINAL.x, y: BR_A_FINAL.y + 30 };
-  const a1p1 = { x: (a1tail.x + a1head.x) / 2 + 26, y: (a1tail.y + a1head.y) / 2 - 10 };
+  const a1head = { x: BR_A_FINAL.x - 12, y: BR_A_FINAL.y + 24 };
+  const a1p1 = { x: (a1tail.x + a1head.x) / 2 - 14, y: (a1tail.y + a1head.y) / 2 - 10 };
+
+  // Flecha 1b: par solitario de Br_a → C2 (retrodonación para cerrar el puente)
+  const a1btail = { x: BR_A_FINAL.x + 16, y: BR_A_FINAL.y + 14 };
+  const a1bhead = { x: C2.x - 6, y: C2.y - 20 };
+  const a1bp1 = { x: (a1btail.x + a1bhead.x) / 2 + 20, y: (a1btail.y + a1bhead.y) / 2 };
 
   // Flecha 2: enlace Br_a–Br_b → Br_b. Cola anclada en la geometría PRE del
   // enlace, cabeza corto del Br_b que ya se aleja.
@@ -151,6 +155,8 @@ export function MoleculeView({ t, figure, viewBox }: MoleculeViewProps) {
           <>
             {/* la π del alqueno ataca al Br más cercano */}
             <CurvedArrow static={figure} p0={a1tail} p1={a1p1} p2={a1head} progress={addProg} color="var(--e-in)" />
+            {/* el par libre del Br ataca al carbono vecino cerrando el anillo */}
+            <CurvedArrow static={figure} p0={a1btail} p1={a1bp1} p2={a1bhead} progress={addProg} color="var(--e-in)" />
             {/* el enlace Br–Br se rompe hacia el Br que se aleja */}
             <CurvedArrow static={figure} p0={a2tail} p1={a2p1} p2={a2head} progress={addProg} color="var(--e-out)" />
           </>

@@ -10,12 +10,19 @@ interface PlaybackControlsProps {
   onStep: (dir: -1 | 1) => void;
   canStepBack: boolean;
   canStepFwd: boolean;
+  rate: number;
+  onRateChange: (r: number) => void;
+  onExportSvg: () => void;
+  exportDone: boolean;
   lang: Lang;
 }
 
 export function PlaybackControls({
-  t, playing, onPlayPause, onReset, onSeek, onStep, canStepBack, canStepFwd, lang,
+  t, playing, onPlayPause, onReset, onSeek, onStep, canStepBack, canStepFwd,
+  rate, onRateChange, onExportSvg, exportDone, lang,
 }: PlaybackControlsProps) {
+  const rates = [0.5, 1, 1.5];
+
   return (
     <>
       <div className="slider-row">
@@ -28,6 +35,7 @@ export function PlaybackControls({
           aria-label={tr('sliderLabel', lang)}
           aria-valuetext={`${Math.round(t * 100)}%`}
         />
+        <span className="slider-pct">{Math.round(t * 100)}%</span>
       </div>
       <div className="btn-row">
         <button className="action primary" onClick={onPlayPause} title={tr('playHint', lang)}>
@@ -42,6 +50,27 @@ export function PlaybackControls({
         </button>
         <button className="action" onClick={() => onStep(1)} disabled={!canStepFwd} title={tr('nextStepHint', lang)}>
           {tr('nextStep', lang)}
+        </button>
+
+        <span className="btn-gap" />
+        <div className="rate-selector" title={tr('speedLabel', lang)}>
+          {rates.map((r) => (
+            <button
+              key={r}
+              className={`rate-btn ${rate === r ? 'active' : ''}`}
+              onClick={() => onRateChange(r)}
+            >
+              {r}×
+            </button>
+          ))}
+        </div>
+
+        <button
+          className={`action export-btn ${exportDone ? 'export-done' : ''}`}
+          onClick={onExportSvg}
+          title={tr('exportSvg', lang)}
+        >
+          {exportDone ? tr('exportSvgDone', lang) : tr('exportSvg', lang)}
         </button>
       </div>
     </>

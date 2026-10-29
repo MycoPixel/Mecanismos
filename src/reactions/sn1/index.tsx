@@ -45,8 +45,8 @@ export const sn1: ReactionModule = {
       figureT: 0.02,
       label: { en: 'Reactant', es: 'Reactivo' },
       desc: {
-        en: 'Tert-butyl bromide, with a tetrahedral central carbon. Unlike SN2, the nucleophile is not yet involved.',
-        es: 'Bromuro de terc-butilo, con el carbono central tetraédrico. A diferencia de SN2, aquí el nucleófilo todavía no interviene.',
+        en: 'Tert-butyl bromide, with a tetrahedral central carbon. Note on conditions: with a strong base like HO⁻, tertiary halides preferentially undergo E2 elimination. SN1 substitution is modeled here under solvolytic conditions (polar protic solvent/neutral nucleophiles) to show the substitution path.',
+        es: 'Bromuro de terc-butilo, con el carbono central tetraédrico. Nota sobre las condiciones: ante una base fuerte como HO⁻, los haluros terciarios sufren preferentemente eliminación E2. Aquí se modela la sustitución SN1 típica de solvólisis (disolvente polar prótico / nucleófilos neutros) para mostrar la vía de sustitución.',
       },
     },
     {

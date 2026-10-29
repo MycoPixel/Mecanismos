@@ -12,6 +12,8 @@ const DURATION_MS = 7000;
 export function usePlayback(speedFactor?: (t: number) => number) {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [rate, setRate] = useState<number>(1);
+  const rateRef = useRef(1);
   // Un handle de rAF por bucle. Compartiendo uno, un tween y la reproducción
   // automática se pisan: el que se registra último roba el handle y el `stop()`
   // posterior cancela el bucle equivocado, dejando el otro corriendo para
@@ -21,6 +23,11 @@ export function usePlayback(speedFactor?: (t: number) => number) {
   const lastTsRef = useRef<number | null>(null);
   const speedRef = useRef(speedFactor);
   const tRef = useRef(0);
+
+  const changeRate = useCallback((newRate: number) => {
+    rateRef.current = newRate;
+    setRate(newRate);
+  }, []);
 
   /**
    * Única puerta de entrada para mover la coordenada de reacción: escribe en
@@ -110,7 +117,7 @@ export function usePlayback(speedFactor?: (t: number) => number) {
       const dt = now - lastTsRef.current;
       lastTsRef.current = now;
       const cur = tRef.current;
-      const speed = speedRef.current ? speedRef.current(cur) : 1;
+      const speed = (speedRef.current ? speedRef.current(cur) : 1) * rateRef.current;
       const next = clamp(cur + (dt / DURATION_MS) * speed, 0, 1);
       setTValue(next);
       // los efectos van en el cuerpo del callback, nunca dentro de un
@@ -129,5 +136,5 @@ export function usePlayback(speedFactor?: (t: number) => number) {
     };
   }, [playing, setTValue]);
 
-  return { t, playing, play, stop, reset, seek, tweenTo };
+  return { t, playing, play, stop, reset, seek, tweenTo, rate, setRate: changeRate };
 }

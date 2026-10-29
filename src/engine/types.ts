@@ -6,6 +6,27 @@ export type Lang = 'en' | 'es';
 /** Texto con una versión por idioma. Se indexa como `texto[lang]`. */
 export type LocalizedText = Record<Lang, string>;
 
+/** Categorías químicas de reacciones. */
+export type ReactionCategory =
+  | 'substitution'
+  | 'elimination'
+  | 'addition'
+  | 'carbonyl'
+  | 'aromatic'
+  | 'pericyclic'
+  | 'radical';
+
+export interface QuizOption {
+  text: LocalizedText;
+  correct: boolean;
+}
+
+export interface QuizQuestion {
+  question: LocalizedText;
+  options: QuizOption[];
+  explanation: LocalizedText;
+}
+
 /** Un paso nombrado en la línea de tiempo de la reacción (0 a 1). */
 export interface ReactionStep {
   /** Instante en que el paso se vuelve el activo durante la reproducción. */
@@ -119,6 +140,8 @@ export interface ReactionModule {
   equation: LocalizedText;
   /** Descripción de una línea para la tarjeta de la pantalla de selección. */
   summary: LocalizedText;
+  category?: ReactionCategory;
+  quiz?: QuizQuestion[];
   steps: ReactionStep[];
   energy: EnergyProfile;
   /** Factor de velocidad de reproducción automática según t (para "mesetas" lentas). */

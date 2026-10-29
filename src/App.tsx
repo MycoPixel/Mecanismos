@@ -10,20 +10,33 @@ import { ThemeToggle } from './components/ThemeToggle';
 import { LanguageToggle } from './components/LanguageToggle';
 import { Home } from './components/Home';
 import { BookScheme } from './components/BookScheme';
+import { ConceptQuiz } from './components/ConceptQuiz';
+import type { ReactionCategory } from './engine/types';
 import { tr } from './i18n/strings';
 
 type Screen = 'home' | 'sim';
-/** Las dos vistas de una reacción: animación sincronizada o esquema de libro estático. */
-type ViewMode = 'anim' | 'scheme';
+/** Las tres vistas de una reacción: animación interactiva, esquema de libro o quiz conceptual. */
+type ViewMode = 'anim' | 'scheme' | 'quiz';
+
+const CATEGORY_NAMES: Record<ReactionCategory, { en: string; es: string }> = {
+  substitution: { en: 'Substitution', es: 'Sustitución' },
+  elimination: { en: 'Elimination', es: 'Eliminación' },
+  addition: { en: 'Addition', es: 'Adición' },
+  carbonyl: { en: 'Carbonyl & Enolates', es: 'Carbonilo y Enolatos' },
+  aromatic: { en: 'Aromatic', es: 'Aromáticas' },
+  pericyclic: { en: 'Pericyclic', es: 'Pericíclicas' },
+  radical: { en: 'Radical', es: 'Radicalaria' },
+};
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [activeKey, setActiveKey] = useState(DEFAULT_REACTION_KEY);
-  // El modo de vista sobrevive al cambio de reacción: si estás leyendo
-  // esquemas, el próximo mecanismo también abre como esquema.
+  const [activeCategory, setActiveCategory] = useState<ReactionCategory | 'all'>('all');
+  const [exportDone, setExportDone] = useState(false);
+  // El modo de vista sobrevive al cambio de reacción
   const [viewMode, setViewMode] = useState<ViewMode>('anim');
   const active = REACTIONS_BY_KEY[activeKey];
-  const { t, playing, play, stop, reset, seek, tweenTo } = usePlayback(active.speed);
+  const { t, playing, play, stop, reset, seek, tweenTo, rate, setRate } = usePlayback(active.speed);
   const { choice: themeChoice, cycle: cycleTheme } = useTheme();
   const { lang, toggle: toggleLang } = useLanguage();
 
@@ -112,6 +125,42 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [playing, play, stop, stepBy, viewMode]);
 
+  const handleExportSvg = useCallback(() => {
+    const svgEl = document.querySelector('#stage svg');
+    if (!svgEl) return;
+    const serializer = new XMLSerializer();
+    let source = serializer.serializeToString(svgEl);
+    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+      source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mecanismo-${active.key}-paso${stepIndex + 1}.svg`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setExportDone(true);
+    setTimeout(() => setExportDone(false), 2200);
+  }, [active.key, stepIndex]);
+
+  const categoriesList: (ReactionCategory | 'all')[] = [
+    'all',
+    'substitution',
+    'elimination',
+    'addition',
+    'carbonyl',
+    'aromatic',
+    'pericyclic',
+    'radical',
+  ];
+
+  const visibleTabs = activeCategory === 'all'
+    ? REACTIONS
+    : REACTIONS.filter((r) => r.category === activeCategory);
+
   const MoleculeView = active.MoleculeView;
   const badge = active.badge?.(t);
 
@@ -133,8 +182,20 @@ export default function App() {
             {tr('backButton', lang)}
           </button>
 
+          <div className="category-filter-row" style={{ marginBottom: 10 }}>
+            {categoriesList.map((cat) => (
+              <button
+                key={cat}
+                className={`cat-pill ${activeCategory === cat ? 'active' : ''}`}
+                onClick={() => setActiveCategory(cat)}
+              >
+                {cat === 'all' ? tr('allCategories', lang) : CATEGORY_NAMES[cat][lang]}
+              </button>
+            ))}
+          </div>
+
           <div className="tabs">
-            {REACTIONS.map((r) => (
+            {visibleTabs.map((r) => (
               <button
                 key={r.key}
                 className={`tab-btn${r.key === activeKey ? ' active' : ''}`}
@@ -165,10 +226,20 @@ export default function App() {
             >
               {tr('modeScheme', lang)}
             </button>
+            <button
+              role="tab"
+              aria-selected={viewMode === 'quiz'}
+              className={`mode-btn${viewMode === 'quiz' ? ' active' : ''}`}
+              onClick={() => setViewMode('quiz')}
+            >
+              {tr('modeQuiz', lang)}
+            </button>
           </div>
 
           {viewMode === 'scheme' ? (
             <BookScheme reaction={active} lang={lang} />
+          ) : viewMode === 'quiz' ? (
+            <ConceptQuiz reaction={active} lang={lang} />
           ) : (
             <>
           <div id="stage" className="stage-sticky">
@@ -184,8 +255,6 @@ export default function App() {
               </div>
 
               <div className="legend">
-                {/* las reacciones de adición no tienen grupo saliente: ocultan los
-                    tres ítems universales y describen los suyos con extraLegend */}
                 {active.universalLegend !== false && (
                   <>
                     <div className="legend-item">
@@ -221,6 +290,10 @@ export default function App() {
                 onStep={stepBy}
                 canStepBack={stepIndex > 0}
                 canStepFwd={stepIndex < active.steps.length - 1}
+                rate={rate}
+                onRateChange={setRate}
+                onExportSvg={handleExportSvg}
+                exportDone={exportDone}
                 lang={lang}
               />
               <p className="kbd-hint">{tr('stepNavHint', lang)}</p>

@@ -17,39 +17,34 @@ import { dielsalder } from './dielsalder';
 import { sapon } from './sapon';
 import { radical } from './radical';
 
-// Para agregar una reacción nueva:
-//   1. Crear src/reactions/<clave>/MoleculeView.tsx y src/reactions/<clave>/index.tsx
-//      (usar sn2/, sn1/, e1/ o e2/ como plantilla — mismo contrato ReactionModule,
-//      con todo el texto visible en LocalizedText, clave `en` y `es`).
-//   2. Importarla y agregarla acá abajo, en el orden en que quieras que
-//      aparezca en las pestañas y en la pantalla inicial.
+import { QUIZZES } from './quizzes';
+
+// Catálogo con categoría química y preguntas conceptuales integradas:
 export const REACTIONS: ReactionModule[] = [
-  // sustituciones
-  sn2,
-  sn1,
-  snar,
-  // eliminaciones
-  e1,
-  e1cb,
-  e2,
-  // adiciones al carbonilo y al alqueno
-  grignard,
-  hbr,
-  bromonium,
-  // aromáticas
-  eas,
-  // química de enolatos
-  aldol,
-  michael,
-  // química del carbonilo: N y P
-  imina,
-  wittig,
-  // pericíclicas
-  dielsalder,
-  // sustitución acílica
-  sapon,
-  // radicalaria
-  radical,
+  // Sustituciones
+  { ...sn2, category: 'substitution', quiz: QUIZZES.sn2 },
+  { ...sn1, category: 'substitution', quiz: QUIZZES.sn1 },
+  { ...snar, category: 'substitution', quiz: QUIZZES.snar },
+  { ...sapon, category: 'substitution', quiz: QUIZZES.sapon },
+  // Eliminaciones
+  { ...e1, category: 'elimination', quiz: QUIZZES.e1 },
+  { ...e1cb, category: 'elimination', quiz: QUIZZES.e1cb },
+  { ...e2, category: 'elimination', quiz: QUIZZES.e2 },
+  // Adiciones
+  { ...grignard, category: 'addition', quiz: QUIZZES.grignard },
+  { ...hbr, category: 'addition', quiz: QUIZZES.hbr },
+  { ...bromonium, category: 'addition', quiz: QUIZZES.bromonium },
+  // Aromáticas
+  { ...eas, category: 'aromatic', quiz: QUIZZES.eas },
+  // Enolatos y Carbonilo
+  { ...aldol, category: 'carbonyl', quiz: QUIZZES.aldol },
+  { ...michael, category: 'carbonyl', quiz: QUIZZES.michael },
+  { ...imina, category: 'carbonyl', quiz: QUIZZES.imina },
+  { ...wittig, category: 'carbonyl', quiz: QUIZZES.wittig },
+  // Pericíclicas
+  { ...dielsalder, category: 'pericyclic', quiz: QUIZZES.dielsalder },
+  // Radicalaria
+  { ...radical, category: 'radical', quiz: QUIZZES.radical },
 ];
 
 export const REACTIONS_BY_KEY: Record<string, ReactionModule> = Object.fromEntries(
