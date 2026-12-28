@@ -11,21 +11,25 @@ import { Home } from './components/Home';
 import { BookScheme } from './components/BookScheme';
 import { ConceptQuiz } from './components/ConceptQuiz';
 import { Stage } from './components/Stage';
+import { ShareActions } from './components/ShareActions';
+import { parseRoute, routeHash, type ViewMode } from './engine/route';
 import { Icon } from './components/icons';
 import { restingT } from './engine/timeline';
 import { CATEGORIES, CATEGORY_NAMES, tr } from './i18n/strings';
 
 type Screen = 'home' | 'sim';
-/** Las tres vistas de una reacción: animación interactiva, esquema de libro o quiz conceptual. */
-type ViewMode = 'anim' | 'scheme' | 'quiz';
+
+const readRoute = () => parseRoute(window.location.hash, (key) => key in REACTIONS_BY_KEY);
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('home');
-  const [activeKey, setActiveKey] = useState(DEFAULT_REACTION_KEY);
+  // Si se llegó con el enlace de una reacción, se abre directo en ella.
+  const [initial] = useState(readRoute);
+  const [screen, setScreen] = useState<Screen>(initial ? 'sim' : 'home');
+  const [activeKey, setActiveKey] = useState(initial?.key ?? DEFAULT_REACTION_KEY);
   const [exportDone, setExportDone] = useState(false);
   const [gifProgress, setGifProgress] = useState<number | null>(null);
   // El modo de vista sobrevive al cambio de reacción
-  const [viewMode, setViewMode] = useState<ViewMode>('anim');
+  const [viewMode, setViewMode] = useState<ViewMode>(initial?.mode ?? 'anim');
   const active = REACTIONS_BY_KEY[activeKey];
   const { t, playing, play, stop, reset, seek, tweenTo, rate, setRate } = usePlayback(active.speed);
   const { choice: themeChoice, cycle: cycleTheme } = useTheme();
@@ -49,6 +53,34 @@ export default function App() {
     setScreen('home');
     window.scrollTo({ top: 0 });
   }
+
+  // El URL acompaña a lo que se ve. Entrar o salir de una reacción queda en el
+  // historial; cambiar de reacción o de vista sólo reemplaza la dirección.
+  useEffect(() => {
+    const hash = screen === 'sim' ? routeHash({ key: activeKey, mode: viewMode }) : '';
+    if (hash === window.location.hash) return;
+    const url = window.location.pathname + window.location.search + hash;
+    const enteringOrLeaving = !hash || !window.location.hash;
+    window.history[enteringOrLeaving ? 'pushState' : 'replaceState'](null, '', url);
+  }, [screen, activeKey, viewMode]);
+
+  // Botones atrás y adelante del navegador, o un enlace pegado en la misma pestaña.
+  useEffect(() => {
+    function follow() {
+      const route = readRoute();
+      stop();
+      reset();
+      if (route) {
+        setActiveKey(route.key);
+        setViewMode(route.mode);
+        setScreen('sim');
+      } else {
+        setScreen('home');
+      }
+    }
+    window.addEventListener('popstate', follow);
+    return () => window.removeEventListener('popstate', follow);
+  }, [stop, reset]);
 
   // Cada reacción se abre desde arriba. Es un layout effect para que corra
   // antes de que la lista de pasos lea la posición de scroll.
@@ -163,6 +195,7 @@ export default function App() {
         <>
           <h1 dangerouslySetInnerHTML={{ __html: active.title[lang] }} />
           <p className="equation" dangerouslySetInnerHTML={{ __html: active.equation[lang] }} />
+          <ShareActions key={activeKey} reaction={active} lang={lang} />
 
           <div className="toolbar">
             <div className="mode-toggle" role="group" aria-label={tr('modeToggleTitle', lang)}>

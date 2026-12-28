@@ -24,6 +24,16 @@ export interface LaidAtom {
 export type Side = 'right' | 'left' | 'down' | 'up';
 const SIDE_ANGLE: Record<Side, number> = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 
+/** Cómo se rotulan los átomos. EnlaceCraft tiene sus reglas y el dibujo exportado las sigue. */
+export interface Conventions {
+  show(atom: Atom, neighbours: number): boolean;
+  side?(atom: Atom, angles: number[]): Side;
+}
+
+const TEXTBOOK: Conventions = {
+  show: (atom, near) => atom.el !== 'C' || Boolean(atom.label) || near <= 1 || atom.q !== 0 || atom.rad > 0,
+};
+
 /** Ancho aproximado de un texto en negrita de 18px. */
 const textWidth = (text: string) =>
   [...text].reduce((w, c) => w + (/[₀-₉]/.test(c) ? 7 : /[a-z]/.test(c) ? 10 : 13), 0);
@@ -35,7 +45,7 @@ export interface Scene {
   radicals: { atom: string; dot: Point }[];
   charges: { atom: string; p: Point; text: string }[];
   deltas: { atom: string; p: Point; text: string }[];
-  arrows: { line: string; head: string; tip: Point }[];
+  arrows: { line: string; head: string; tip: Point; curve: [Point, Point, Point, Point]; half: boolean }[];
   box: [number, number, number, number];
   ts: boolean;
   note?: string;
@@ -55,10 +65,10 @@ export const fmt = (n: number) => Math.round(n * 10) / 10;
 const neighbours = (bonds: Bond[], id: string) =>
   bonds.filter((b) => b.a === id || b.b === id).map((b) => (b.a === id ? b.b : b.a));
 
-function labelAtom(atom: Atom, bonds: Bond[], pos: Map<string, Point>): LaidAtom {
+function labelAtom(atom: Atom, bonds: Bond[], pos: Map<string, Point>, rules: Conventions): LaidAtom {
   const p = pos.get(atom.id)!;
   const near = neighbours(bonds, atom.id);
-  const show = atom.el !== 'C' || atom.label || near.length <= 1 || atom.q !== 0 || atom.rad > 0;
+  const show = rules.show(atom, near.length);
   const side = atom.group ?? (atom.h ? `H${sub(atom.h)}` : '');
   const symbol = show ? atom.el : '';
   const text = show ? side : '';
@@ -74,7 +84,9 @@ function labelAtom(atom: Atom, bonds: Bond[], pos: Map<string, Point>): LaidAtom
   // En el carbono el H se escribe siempre al lado (CH, CH₂), como en los libros,
   // y hacia afuera de la cadena: H₃C–… y …–CH₃.
   let sideAt: Side;
-  if (atom.el === 'C') {
+  if (rules.side) {
+    sideAt = rules.side(atom, angles);
+  } else if (atom.el === 'C') {
     const prefer: Side = lean > 0.3 || (alone && (atom.rad > 0 || atom.q < 0)) ? 'left' : 'right';
     const other: Side = prefer === 'left' ? 'right' : 'left';
     sideAt = gap(prefer) >= 0.45 || gap(other) < 0.45 ? prefer : other;
@@ -270,13 +282,13 @@ function layoutArrow(arrow: Arrow, scene: Scene): Scene['arrows'][number] {
   const c2b = minus(c2, scale(into, 3));
   const line = `M${fmt(origin[0])} ${fmt(origin[1])}C${fmt(c1[0])} ${fmt(c1[1])} ${fmt(c2b[0])} ${fmt(c2b[1])} ${fmt(end[0])} ${fmt(end[1])}`;
   // la aleta de la media punta queda hacia afuera de la curva
-  return { line, head: headPath(tip, into, arrow.half, -side), tip };
+  return { line, head: headPath(tip, into, arrow.half, -side), tip, curve: [origin, c1, c2, tip], half: arrow.half };
 }
 
-export function layout(drawing: Drawing): Scene {
+export function layout(drawing: Drawing, rules: Conventions = TEXTBOOK): Scene {
   // Los pares libres no van donde llega la punta de una flecha: se hace una
   // primera pasada para saber desde dónde llega cada una y se acomoda de nuevo.
-  const draft = place(drawing, new Map());
+  const draft = place(drawing, new Map(), rules);
   const blocked = new Map<string, number[]>();
   drawing.arrows.forEach((arrow, i) => {
     if (typeof arrow.to !== 'string') return;
@@ -287,12 +299,12 @@ export function layout(drawing: Drawing): Scene {
     const centre = draft.atoms.get(arrow.to)!.p;
     blocked.set(arrow.to, [...(blocked.get(arrow.to) ?? []), angleOf(minus(tip, centre))]);
   });
-  return blocked.size ? place(drawing, blocked) : draft;
+  return blocked.size ? place(drawing, blocked, rules) : draft;
 }
 
-function place(drawing: Drawing, blocked: Map<string, number[]>): Scene {
+function place(drawing: Drawing, blocked: Map<string, number[]>, rules: Conventions): Scene {
   const pos = new Map(drawing.atoms.map((a) => [a.id, scale(a.at, UNIT)] as [string, Point]));
-  const atoms = new Map(drawing.atoms.map((a) => [a.id, labelAtom(a, drawing.bonds, pos)]));
+  const atoms = new Map(drawing.atoms.map((a) => [a.id, labelAtom(a, drawing.bonds, pos, rules)]));
   const scene: Scene = {
     atoms, bonds: drawing.bonds, pairs: [], radicals: [], charges: [], deltas: [], arrows: [],
     box: [0, 0, 1, 1], ts: drawing.ts, note: drawing.note,

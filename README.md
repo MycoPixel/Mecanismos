@@ -271,3 +271,9 @@ exacto y reversible en cualquier punto de la reacción.
 - Los perfiles de energía de iminas (cuatro barreras, tres valles) y Wittig
   (betaína y oxafosfetano como mínimos reales) usan `profileCurve`, igual que
   SN1/E1/SNAr/E1cb/Grignard.
+
+## Compartir y editar
+
+- Cada reacción tiene su dirección (`#sn2`, `#sn2/esquema`, `#sn2/quiz`); «Copiar enlace» la copia.
+- «Abrir en EnlaceCraft» abre el mecanismo completo o un paso como dibujo editable, con sus flechas
+  curvas (`src/engine/enlacecraft.ts`). Necesita que EnlaceCraft entienda los enlaces `#edit=`.

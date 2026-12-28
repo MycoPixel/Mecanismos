@@ -85,11 +85,21 @@ export function Home({ reactions, onSelect, lang }: HomeProps) {
               <h2 className="section-title">{CATEGORY_NAMES[cat][lang]}</h2>
               <div className="home-grid">
                 {group.map((r) => (
-                  <button key={r.key} className="reaction-card" onClick={() => onSelect(r.key)}>
+                  // Es un enlace de verdad: se puede copiar o abrir en otra pestaña.
+                  <a
+                    key={r.key}
+                    className="reaction-card"
+                    href={`#${r.key}`}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                      e.preventDefault();
+                      onSelect(r.key);
+                    }}
+                  >
                     <Thumbnail reaction={r} />
                     <h3 dangerouslySetInnerHTML={{ __html: r.title[lang] }} />
                     <p className="summary">{r.summary[lang]}</p>
-                  </button>
+                  </a>
                 ))}
               </div>
             </section>

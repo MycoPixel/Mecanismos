@@ -32,7 +32,7 @@ const cache = new WeakMap<Mechanism, Film>();
 export function filmOf(mechanism: Mechanism): Film {
   let film = cache.get(mechanism);
   if (!film) {
-    const scenes = buildDrawings(mechanism).map(layout);
+    const scenes = buildDrawings(mechanism).map((d) => layout(d));
     const x0 = Math.min(...scenes.map((s) => s.box[0]));
     const y0 = Math.min(...scenes.map((s) => s.box[1]));
     const x1 = Math.max(...scenes.map((s) => s.box[0] + s.box[2]));
