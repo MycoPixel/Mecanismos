@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { sapon as mechanism } from '../mechanisms';
 
 // Tres barreras, dos valles, y un descenso final fuerte: el carboxilato es
 // mucho más estable que el éster de partida (la carga repartida entre dos
@@ -37,7 +37,7 @@ export const sapon: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      figureT: 0.04,
+      frames: [{ d: 0 }],
       label: { en: 'Ester + hydroxide', es: 'Éster + hidróxido' },
       desc: {
         en: 'Ethyl acetate and OH⁻. The ester carbonyl is less electrophilic than an aldehyde or ketone — the adjacent oxygen donates electron density by resonance — but OH⁻ is a strong enough nucleophile not to care. This is nucleophilic acyl substitution: the overall game is add-then-eliminate, with a tetrahedral intermediate as the middle act.',
@@ -46,7 +46,7 @@ export const sapon: ReactionModule = {
     },
     {
       t: 0.12,
-      figureT: 0.44,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'OH⁻ adds: tetrahedral intermediate', es: 'El OH⁻ se suma: intermedio tetraédrico' },
       desc: {
         en: 'Two arrows: the hydroxide pair attacks the carbonyl carbon and the π pair moves up onto the oxygen. The carbon now has four substituents and sp³ geometry — the tetrahedral intermediate. This exact intermediate is where ester chemistry lives: whatever happens next depends on which group takes back the π bond when the carbonyl re-forms.',
@@ -55,7 +55,7 @@ export const sapon: ReactionModule = {
     },
     {
       t: 0.48,
-      figureT: 0.74,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'The alkoxide leaves', es: 'Salida del etóxido' },
       desc: {
         en: 'Two arrows: the O⁻ pair re-forms the C=O and the C–OEt σ bond breaks, handing its pair to the leaving group. Ethoxide is a strong base — chemically a BAD leaving group — but there is no alternative: esters only carry O-alkyl or O-aryl groups, never a pre-ionized group like a tosylate. The expelled EtO⁻ does not stay free for long: it immediately meets the acid next door.',
@@ -64,7 +64,7 @@ export const sapon: ReactionModule = {
     },
     {
       t: 0.78,
-      figureT: 0.97,
+      frames: [{ d: 2, arrows: true }],
       label: { en: 'Proton transfer: carboxylate + ethanol', es: 'Transferencia de protón: carboxilato + etanol' },
       desc: {
         en: 'The expelled ethoxide rips the proton from the carboxylic acid that was just born: two arrows, pure acid–base. The product is the carboxylate anion, whose negative charge is spread over BOTH oxygens by resonance — there is no C=O electrophile left for another OH⁻ to attack. That is the whole secret: under basic conditions the reaction makes its own least-reactive product and stops. Fischer esterification is this exact sequence in reverse and it cannot do that, so it stops at equilibrium.',
@@ -73,7 +73,7 @@ export const sapon: ReactionModule = {
     },
     {
       t: 1.0,
-      figureT: 1.0,
+      frames: [{ d: 3 }],
       label: { en: 'Products: acetate + ethanol', es: 'Productos: acetato + etanol' },
       desc: {
         en: 'Acetate and ethanol — and acidifying the mixture at the end hands you the free carboxylic acid. This is the chemistry of soap-making: fats are triesters of glycerol, and saponification splits them into carboxylate salts (the soap) plus glycerol. The name literally means soapification. Same mechanism, molecules with longer tails.',
@@ -100,19 +100,5 @@ export const sapon: ReactionModule = {
     },
     visible: t > 0.72,
   }),
-  // Hay grupo saliente (el etóxido): la leyenda universal aplica.
-  extraLegend: [
-    {
-      en: 'Carboxylate resonance: the final charge is shared by both oxygens — that is what kills the reverse reaction',
-      es: 'Resonancia del carboxilato: la carga final la comparten los dos oxígenos — eso mata la reacción inversa',
-    },
-  ],
-  scheme: [
-    // sin pasos-estado: tetraédrico (0.46) y ácido+EtO⁻ ya separados (0.78)
-    // viven ENTRE ventanas de flechas
-    { left: 1, rightT: 0.46 },
-    { left: 2, rightT: 0.78 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

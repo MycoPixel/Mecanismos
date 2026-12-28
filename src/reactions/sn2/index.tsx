@@ -1,5 +1,5 @@
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { sn2 as mechanism } from '../mechanisms';
 
 // SN2 tiene UN solo estado de transición y ningún intermediario: una única
 // barrera. La curva es una campana levemente desplazada hacia abajo (formar
@@ -26,8 +26,7 @@ export const sn2: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.04,
+      frames: [{ d: 0 }],
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'Bromomethane and hydroxide. The carbon is electrophilic: bromine pulls electron density through the C–Br bond and leaves a partial positive charge behind. The hydroxide is drawn to that spot — but from the front the road is closed, because that side is exactly where the C–Br bond and its electron density sit.',
@@ -36,8 +35,7 @@ export const sn2: ReactionModule = {
     },
     {
       t: 0.1,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.36,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'Backside attack', es: 'Ataque por la cara posterior' },
       desc: {
         en: 'The hydroxide lone pair attacks from the side exactly opposite to the bromine, 180° away, aiming into the empty back lobe of the σ* antibonding orbital of the C–Br bond. Attacking from the back is not a stylistic choice: it is the only orbital available, and it is also why tertiary substrates cannot do SN2 — the backside is blocked by the methyl groups.',
@@ -46,18 +44,16 @@ export const sn2: ReactionModule = {
     },
     {
       t: 0.42,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.52,
+      frames: [{ d: 1 }],
       label: { en: 'Transition state', es: 'Estado de transición' },
       desc: {
         en: 'One maximum, no intermediate. At the top of the barrier the carbon has three full bonds to its hydrogens plus two partial bonds — to the oxygen that is arriving and to the bromine that is leaving — both drawn dashed. The whole umbrella of hydrogens is half-flipped. This state exists for a femtosecond and can never be isolated: it is a saddle point on the energy surface, not a molecule.',
-        es: 'Un máximo, sin intermediario. En el cima de la barrera el carbono tiene tres enlaces completos con sus hidrógenos y dos enlaces parciales — con el oxígeno que llega y con el bromo que se va — ambos punteados. Todo el paraguas de hidrógenos está a medio voltear. Este estado existe durante un femtosegundo y jamás se puede aislar: es un punto de silla de la superficie de energía, no una molécula.',
+        es: 'Un máximo, sin intermediario. En la cima de la barrera el carbono tiene tres enlaces completos con sus hidrógenos y dos enlaces parciales — con el oxígeno que llega y con el bromo que se va — ambos punteados. Todo el paraguas de hidrógenos está a medio voltear. Este estado existe durante un femtosegundo y jamás se puede aislar: es un punto de silla de la superficie de energía, no una molécula.',
       },
     },
     {
       t: 0.66,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.9,
+      frames: [{ d: 2 }],
       label: { en: 'Walden inversion', es: 'Inversión de Walden' },
       desc: {
         en: 'The C–O bond finishes forming exactly as the C–Br bond finishes breaking — in the same concerted event, with no carbocation in between. The three hydrogens flip all the way over, like an umbrella inverting in the wind. If the carbon were a stereocenter, this flip would hand back the product with the opposite configuration, R to S or S to R.',
@@ -66,8 +62,7 @@ export const sn2: ReactionModule = {
     },
     {
       t: 1.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Product', es: 'Producto' },
       desc: {
         en: 'Methanol and bromide. The kinetics say it all: the rate depends on BOTH species, rate = k[CH₃Br][HO⁻], because the slow step is the single event in which both molecules participate — that is the "2" in SN2. Watch the energy diagram: one single barrier, the signature of a concerted mechanism.',
@@ -88,9 +83,5 @@ export const sn2: ReactionModule = {
     },
     visible: t > 0.2 && t < 0.85,
   }),
-  scheme: [
-    { left: 1, right: 2 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

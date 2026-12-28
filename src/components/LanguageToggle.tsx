@@ -9,12 +9,12 @@ interface LanguageToggleProps {
 export function LanguageToggle({ lang, onToggle }: LanguageToggleProps) {
   return (
     <button
-      className="theme-btn lang-btn"
+      className="chip-btn"
       onClick={onToggle}
       title={tr('langToggleTitle', lang)}
       aria-label={`${tr('langToggleTitle', lang)}: ${lang === 'en' ? 'English' : 'Español'}`}
     >
-      🌐 {lang === 'en' ? 'EN' : 'ES'}
+      {lang === 'en' ? 'EN' : 'ES'}
     </button>
   );
 }

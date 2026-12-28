@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { wittig as mechanism } from '../mechanisms';
 
 // Dos barreras y un valle por paso intermedio (betaína, oxafosfetano). La
 // primera barrera es la adición del carbanión; la última es baja en apariencia
@@ -38,7 +38,7 @@ export const wittig: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      figureT: 0.02,
+      frames: [{ d: 0 }],
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'Acetaldehyde and a phosphorus ylide, Ph₃P=CH₂ — drawn in its charged form, P⁺–CH₂⁻, because that is the form that reacts. The ylide is a molecule with two opposite charges on adjacent atoms, stabilized by the phosphorus; its carbanion carbon is a carbon nucleophile of respectable strength. Watch both drawings mean the same thing: the neutral P=C form and the zwitterionic P⁺–C⁻ form are resonance structures, and the negative carbon is the business end in both.',
@@ -47,7 +47,7 @@ export const wittig: ReactionModule = {
     },
     {
       t: 0.1,
-      figureT: 0.34,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'The carbanion attacks the carbonyl', es: 'El carbanión ataca al carbonilo' },
       desc: {
         en: 'Two arrows, one step: the ylide carbon pairs its lone pair with the carbonyl carbon while the π pair retires onto the oxygen. The product is a betaine — a zwitterion with O⁻ and P⁺ at opposite ends of a three-carbon chain. Same first move as Grignard or the imine attack: carbonyl additions all start with a carbanion-scale nucleophile plugging into the C=O carbon.',
@@ -56,7 +56,7 @@ export const wittig: ReactionModule = {
     },
     {
       t: 0.42,
-      figureT: 0.62,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'Cyclization: the oxaphosphetane', es: 'Ciclación: el oxafosfetano' },
       desc: {
         en: 'Opposite charges attract, and here they are tethered to the same molecule: the alkoxide O⁻ folds around and bonds to the P⁺, closing a strained four-membered ring — the oxaphosphetane. (Historical note: while Wittig originally proposed this stepwise betaine pathway, modern low-temperature NMR studies by Vedejs show that under salt-free conditions the oxaphosphetane often forms directly via a [2+2] cycloaddition).',
@@ -65,7 +65,7 @@ export const wittig: ReactionModule = {
     },
     {
       t: 0.64,
-      figureT: 0.84,
+      frames: [{ d: 2, arrows: true }],
       label: { en: 'Fragmentation: alkene + Ph₃P=O', es: 'Fragmentación: alqueno + Ph₃P=O' },
       desc: {
         en: 'The ring falls apart in one concerted motion: the C–O pair builds the P=O π bond while the P–C pair builds the C=C π bond. Two bonds break, two form, no ions, nothing free — a pure electronic exchange. And the ledger explains why it runs downhill: the P=O bond is one of the strongest in organic chemistry, and everything that happened before was, in a sense, scaffolding to build it.',
@@ -74,7 +74,7 @@ export const wittig: ReactionModule = {
     },
     {
       t: 1.0,
-      figureT: 1.0,
+      frames: [{ d: 3 }],
       label: { en: 'Product', es: 'Producto' },
       desc: {
         en: 'Propene plus triphenylphosphine oxide. The carbonyl oxygen left with the phosphorus and the ylide carbon took its place as the alkene carbon — the geometry of the double bond is set by which ylide you brought, which is why the Wittig builds alkenes with total positional control where elimination methods would give mixtures. The price: a stoichiometric pile of Ph₃P=O waste, which is the classic complaint (and the reason green-chemistry variants exist).',
@@ -101,28 +101,5 @@ export const wittig: ReactionModule = {
     },
     visible: t > 0.6 && t < 1,
   }),
-  // Adición (no hay grupo saliente) y con premio final: el P=O.
-  universalLegend: false,
-  extraLegend: [
-    {
-      en: 'Lone pair of the ylide carbanion (the nucleophile)',
-      es: 'Par libre del carbanión del ylido (el nucleófilo)',
-    },
-    {
-      en: 'Pair of the alkoxide O⁻ that closes the ring in step two',
-      es: 'Par del alcóxido O⁻ que cierra el anillo en el paso dos',
-    },
-    {
-      en: 'Formation of the P=O bond (the driving force)',
-      es: 'Formación del enlace P=O (la fuerza motriz)',
-    },
-  ],
-  scheme: [
-    // sin pasos-estado: la betaína (0.35) y el oxafosfetano (0.61) viven
-    // ENTRE ventanas de flechas, así que rightT va explícito
-    { left: 1, rightT: 0.35 },
-    { left: 2, rightT: 0.61 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

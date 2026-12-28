@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { hbr as mechanism } from '../mechanisms';
 
 // Dos barreras y un valle real en el medio, igual que SN1: la protonación del
 // alqueno es el paso lento (romper el π para formar un carbocatión cuesta) y
@@ -40,8 +40,7 @@ export const hbr: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.04,
+      frames: [{ d: 0 }],
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'Propene and hydrogen bromide. Here the roles are reversed compared to everything nucleophilic: the alkene π bond is the nucleophile, and the proton of H–Br — polarized H δ+ / Br δ− — is the electrophile. A π bond is much weaker than a σ bond, which is exactly why alkenes would rather trade it for two σ bonds.',
@@ -50,8 +49,7 @@ export const hbr: ReactionModule = {
     },
     {
       t: 0.12,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.4,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'The π bond grabs the proton', es: 'El enlace π toma el protón' },
       desc: {
         en: 'Two arrows, one concerted step: the π pair attacks the hydrogen, and the H–Br pair leaves with the bromine. The π electrons must land on a proton — the bare nucleus, no lone pairs to avoid — and they form the new C–H bond from whatever face the H–Br approached. There is no leaving group here: nothing is expelled from the alkene, the Br simply detaches as an ion.',
@@ -60,8 +58,7 @@ export const hbr: ReactionModule = {
     },
     {
       t: 0.44,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.52,
+      frames: [{ d: 1 }],
       label: { en: 'Secondary carbocation (intermediate)', es: 'Carbocatión secundario (intermedio)' },
       desc: {
         en: 'The carbon that received the proton now has four bonds — it is saturated. The other alkene carbon is left with only three bonds: a planar sp² carbocation with an empty p orbital. Watch which carbon got the H: the one that already had more hydrogens. That is Markovnikov\'s rule, but the rule is just the shadow of the cause — protonating this end leaves the MORE substituted (secondary) cation, which is more stable than the primary one the opposite protonation would give.',
@@ -70,8 +67,7 @@ export const hbr: ReactionModule = {
     },
     {
       t: 0.6,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.88,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'The bromide attacks', es: 'El bromuro ataca' },
       desc: {
         en: 'The Br⁻ generated in step one — the same bromine, now carrying the pair of the broken H–Br bond — attacks the empty p orbital of the carbocation from either face. Mechanistically this second step is identical to the attack in SN1: a nucleophile filling an empty p orbital on a planar cation. With a symmetric alkene it does not matter which face; with a prochiral one, this attack is what hands back a racemic mixture.',
@@ -80,8 +76,7 @@ export const hbr: ReactionModule = {
     },
     {
       t: 1.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Product', es: 'Producto' },
       desc: {
         en: '2-Bromopropane. The π bond was traded for two σ bonds — C–H and C–Br — which is why the reaction is strongly exothermic. Notice what this mechanism is NOT: there was no concerted substitution like SN2, and no rearrangement-prone bridge like halogenation with Br₂; just protonation, a honest carbocation, and an attack.',
@@ -107,26 +102,5 @@ export const hbr: ReactionModule = {
     },
     visible: t > 0.4 && t < 0.9,
   }),
-  // Reacción de adición: no hay grupo saliente, así que los tres ítems
-  // universales mentirían (igual que en Grignard).
-  universalLegend: false,
-  extraLegend: [
-    {
-      en: 'Electrons of the alkene π bond (the nucleophile)',
-      es: 'Electrones del enlace π del alqueno (el nucleófilo)',
-    },
-    {
-      en: 'Pair of the breaking H–Br bond → Br⁻ attacks in step two',
-      es: 'Par del enlace H–Br que se rompe → el Br⁻ ataca en el paso dos',
-    },
-    {
-      en: 'Empty p orbital of the carbocation',
-      es: 'Orbital p vacío del carbocatión',
-    },
-  ],
-  scheme: [
-    { left: 1, right: 2 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

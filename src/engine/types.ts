@@ -1,4 +1,5 @@
-import type { ComponentType } from 'react';
+import type { Mechanism } from './chem';
+import type { Frame } from './timeline';
 
 /** Idiomas soportados por la UI y por el contenido de cada reacción. */
 export type Lang = 'en' | 'es';
@@ -32,15 +33,10 @@ export interface ReactionStep {
   /** Instante en que el paso se vuelve el activo durante la reproducción. */
   t: number;
   /**
-   * Instante que se congela para la FIGURA del paso (la de estilo libro, con la
-   * estructura y las flechas de este paso ya dibujadas).
-   *
-   * No suele ser el mismo que `t`: el paso arranca cuando la flecha empieza a
-   * dibujarse, y la figura tiene que mostrarla terminada. Ej. en SN2 el paso 2
-   * arranca en t=0.10 con la flecha del ataque recién empezando, pero su figura
-   * se congela en t=0.36, con la flecha completa y el enlace C–Br ya punteado.
+   * Dibujos del mecanismo que se ven durante este paso (índice de la etapa en
+   * reactions/mechanisms.ts). Con `arrows`, las flechas se trazan sobre él.
    */
-  figureT: number;
+  frames: Frame[];
   label: LocalizedText;
   desc: LocalizedText;
 }
@@ -69,52 +65,6 @@ export interface EnergyProfile {
    */
   curve: (x: number) => number;
   peaks: EnergyPeak[];
-}
-
-/**
- * Una fila del esquema de libro (BookScheme): un paso con flechas a la
- * izquierda y el estado resultante, limpio, a la derecha.
- *
- * `left` y `right` son ÍNDICES dentro de `steps`, no instantes: así el esquema
- * se mantiene correcto aunque se retoque la coreografía (los `figureT`). El
- * panel izquierdo se congela en `steps[left].figureT` (flechas completas) y el
- * derecho en `steps[right].figureT` (estado asentado; el contexto HideArrows
- * apaga las flechas que ese instante pudiera tener).
- */
-export interface SchemeRow {
-  /** Índice del paso con flechas (panel izquierdo). */
-  left: number;
-  /** Índice del paso-estado resultante (panel derecho). Si falta, t = 1. */
-  right?: number;
-  /**
-   * Instante explícito para el panel derecho, para los casos en que ningún
-   * paso-estado captura el intermedio (ej. michael: el enolato post-ataque
-   * vive entre dos pasos). Gana contra `right`.
-   */
-  rightT?: number;
-  /** Anotación sobre la flecha, al estilo de libro: "–H₂O", "hν", "H₂O". */
-  note?: LocalizedText;
-  /** Etiqueta propia de la fila; por defecto se usa `steps[left].label`. */
-  label?: LocalizedText;
-}
-
-/** Props que recibe el componente visual de cada reacción. */
-export interface MoleculeViewProps {
-  /** Coordenada de reacción actual, 0 (reactivos) a 1 (productos). */
-  t: number;
-  /**
-   * Modo figura: se dibuja como una imagen de libro (flechas completas, sin el
-   * punto de electrón viajero) en vez de como un fotograma de la animación.
-   * `StepFigure` lo activa y además recorta el lienzo con `viewBox`.
-   */
-  figure?: boolean;
-  /**
-   * Recorte del lienzo, en coordenadas de la vista. Por defecto vale el
-   * lienzo completo, dimensionado para que la molécula viaje de lado a lado
-   * durante la animación. `StepFigure` lo recalcula con `getBBox()` para que
-   * la figura de cada paso se dibuje a tamaño legible.
-   */
-  viewBox?: string;
 }
 
 /**
@@ -148,29 +98,6 @@ export interface ReactionModule {
   speed?: (t: number) => number;
   /** Insignia contextual opcional (ej. "inversión de Walden", "racemización"). */
   badge?: (t: number) => { text: LocalizedText; visible: boolean };
-  /**
-   * Muestra los tres ítems universales de leyenda (par del nucleófilo/base,
-   * par del grupo saliente, enlace σ). Por defecto `true`.
-   *
-   * Las reacciones de adición —Grignard, hidruro, cuprato— no tienen grupo
-   * saliente: deben ponerlo en `false` y describir sus propios ítems con
-   * `extraLegend`. Si no, la leyenda afirmaría que hay un grupo saliente en un
-   * mecanismo donde nada se va.
-   */
-  universalLegend?: boolean;
-  /**
-   * Ítems de leyenda propios de esta reacción, además de los tres universales
-   * (par del nucleófilo, par del grupo saliente, enlace σ). Ej.: SN1 agrega
-   * el orbital p vacío del carbocatión, que no aplica a SN2.
-   */
-  extraLegend?: LocalizedText[];
-  /**
-   * Filas del esquema de libro: la versión estática, "como en un libro", del
-   * mecanismo completo. Si falta, BookScheme cae a un modo automático (una
-   * fila por paso) que sirve de red, pero conviene autorarlo: marcando qué
-   * pasos son cinéticos (con flechas) y cuáles son estados (intermedios o
-   * producto), el esquema queda mucho más prolijo.
-   */
-  scheme?: SchemeRow[];
-  MoleculeView: ComponentType<MoleculeViewProps>;
+  /** Estructuras y flechas; la animación y el esquema salen de acá. */
+  mechanism: Mechanism;
 }

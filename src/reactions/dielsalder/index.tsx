@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { dielsalder as mechanism } from '../mechanisms';
 
 // Una sola barrera, ancha y alta — el sello de las reacciones concertadas — y
 // productos claramente exotérmicos: se rompen tres π y se forman dos σ y un π,
@@ -35,7 +35,7 @@ export const dielsalder: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      figureT: 0.02,
+      frames: [{ d: 0 }],
       label: { en: 'Reactants: diene + dienophile', es: 'Reactivos: dieno + dienófilo' },
       desc: {
         en: 'Butadiene (the diene, 4 π electrons) and ethylene (the dienophile, 2 π electrons). There is no nucleophile or electrophile here — nobody attacks anybody. This is a pericyclic reaction: the electrons move in a closed loop, all six at once, and the only driving force is orbital overlap. Watch the name: [4+2] counts the π electrons each partner contributes.',
@@ -44,7 +44,7 @@ export const dielsalder: ReactionModule = {
     },
     {
       t: 0.12,
-      figureT: 0.3,
+      frames: [{ d: 1 }],
       label: { en: 's-trans → s-cis: the diene prepares', es: 's-trans → s-cis: el dieno se prepara' },
       desc: {
         en: 'The diene first has to rotate around its central C–C single bond. In the relaxed s-trans shape the two chain ends point away from each other and can never reach the dienophile. Only the s-cis conformer — both ends on the same side — can close the ring. This is why acyclic dienes react slowly (they pay this conformational price) and why cyclic dienes like cyclopentadiene react absurdly fast: they are locked s-cis.',
@@ -53,7 +53,7 @@ export const dielsalder: ReactionModule = {
     },
     {
       t: 0.34,
-      figureT: 0.7,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'Concerted: one cyclic transition state', es: 'Concertada: un solo ET cíclico' },
       desc: {
         en: 'Three arrows flowing in a continuous cyclic loop: the diene\'s left π bond reaches out to form the left σ bond (C1–C6), the dienophile\'s π bond attacks the right end to form the second σ bond (C5–C4), and the diene\'s right π bond shifts into the center to become the ring\'s new C=C double bond (C2=C3). All three events are one single concerted pericyclic event: six π electrons cycling in phase without intermediates or formal charges.',
@@ -62,11 +62,11 @@ export const dielsalder: ReactionModule = {
     },
     {
       t: 1.0,
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Product: cyclohexene', es: 'Producto: ciclohexeno' },
       desc: {
         en: 'Two σ bonds were born where two π bonds died, and one π was traded from the dienophile to the inside of the ring — the net trade is 3 π for 2 σ + 1 π, which is why the reaction is exothermic. The stereospecificity is the giveaway in real reactions: whatever cis/trans geometry the substituents had in the starting materials is preserved in the product, because in a single concerted step nothing ever has time to rotate.',
-        es: 'Nacieron dos σ donde murieron dos π, y un π pasó del dienófilo al interior del anillo — el canje neto es 3 π por 2 σ + 1 π, y por eso la reacción es exotérmica. La esterioespecificidad es la prueba en reacciones reales: la geometría cis/trans de los sustituyentes de los reactivos se conserva en el producto, porque en un paso concertado nada tiene tiempo de rotar.',
+        es: 'Nacieron dos σ donde murieron dos π, y un π pasó del dienófilo al interior del anillo — el canje neto es 3 π por 2 σ + 1 π, y por eso la reacción es exotérmica. La estereoespecificidad es la prueba en reacciones reales: la geometría cis/trans de los sustituyentes de los reactivos se conserva en el producto, porque en un paso concertado nada tiene tiempo de rotar.',
       },
     },
   ],
@@ -83,21 +83,5 @@ export const dielsalder: ReactionModule = {
     },
     visible: t > 0.32 && t < 0.75,
   }),
-  // No hay nucleófilo, ni base, ni grupo saliente: nada de la leyenda universal aplica.
-  universalLegend: false,
-  extraLegend: [
-    {
-      en: 'Diene π electrons (4): both chain ends close the new σ bonds',
-      es: 'Electrones π del dieno (4): los dos extremos cierran los σ nuevos',
-    },
-    {
-      en: 'Dienophile π electrons (2): they end up as the ring\'s surviving C=C',
-      es: 'Electrones π del dienófilo (2): terminan siendo el C=C que sobrevive en el anillo',
-    },
-  ],
-  scheme: [
-    // la rotación s-trans→s-cis es puesta en escena, no química: fuera
-    { left: 2, right: 3, note: { en: 'Δ (one step)', es: 'Δ (un paso)' } },
-  ],
-  MoleculeView,
+  mechanism,
 };

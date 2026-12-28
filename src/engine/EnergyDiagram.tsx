@@ -8,11 +8,11 @@ interface EnergyDiagramProps {
   lang: Lang;
 }
 
-const W = 240;
-const H = 200;
-const PAD = 26;
-const PLOT_TOP = 26;
-const PLOT_BOTTOM = H - 30;
+const W = 420;
+const H = 124;
+const PAD = 14;
+const PLOT_TOP = 25;
+const PLOT_BOTTOM = H - 24;
 // límite inferior de las etiquetas, para que nunca se salgan del viewBox
 const LABEL_MAX_Y = H - 4;
 
@@ -59,7 +59,7 @@ export function EnergyDiagram({ t, energy, lang }: EnergyDiagramProps) {
   const productsY = Math.max(curveYAt(1), axisY);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} xmlns="http://www.w3.org/2000/svg">
+    <svg className="energy-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('energyCoord', lang)}>
       <line x1={PAD} y1={axisY} x2={W - PAD} y2={axisY} stroke="var(--panel-border)" strokeWidth={1.5} />
       <path d={points.join(' ')} fill="none" stroke="var(--text-dim)" strokeWidth={2} />
       {energy.peaks.map((p) => {
@@ -71,29 +71,27 @@ export function EnergyDiagram({ t, energy, lang }: EnergyDiagramProps) {
             x={px}
             y={p.below ? py + 18 : py - 10}
             textAnchor="middle"
-            fontFamily="JetBrains Mono"
-            fontSize={8.5}
-            fill="var(--text-dim)"
+            fontSize={14}
+            fill="var(--text-muted)"
           >
             {p.label[lang]}
           </text>
         );
       })}
-      <text x={PAD} y={Math.min(axisY + 18, LABEL_MAX_Y)} fontFamily="JetBrains Mono" fontSize={8.5} fill="var(--text-dim)">
+      <text x={PAD} y={Math.min(axisY + 18, LABEL_MAX_Y)} fontSize={13} fill="var(--text-muted)">
         {tr('energyReactants', lang)}
       </text>
       <text
         x={W - PAD}
         y={Math.min(productsY + 18, LABEL_MAX_Y)}
         textAnchor="end"
-        fontFamily="JetBrains Mono"
-        fontSize={8.5}
-        fill="var(--text-dim)"
+        fontSize={13}
+        fill="var(--text-muted)"
       >
         {tr('energyProducts', lang)}
       </text>
-      <circle cx={markX} cy={markY} r={9} fill="var(--e-in)" opacity={0.25} />
-      <circle cx={markX} cy={markY} r={5} fill="var(--e-in)" />
+      <circle cx={markX} cy={markY} r={9} fill="var(--e)" opacity={0.25} />
+      <circle cx={markX} cy={markY} r={5} fill="var(--e)" />
     </svg>
   );
 }

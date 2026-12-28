@@ -1,5 +1,5 @@
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { e2 as mechanism } from '../mechanisms';
 
 export const e2: ReactionModule = {
   key: 'e2',
@@ -17,8 +17,7 @@ export const e2: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.0,
+      frames: [{ d: 0 }],
       label: { en: 'Reactant', es: 'Reactivo' },
       desc: {
         en: 'Tert-butyl bromide. The central carbon (Cα) carries Br; the neighboring carbon (Cβ) carries a hydrogen that a base can remove. For E2 to work, the molecule needs to rotate into a conformation where that Cβ–H bond lines up opposite the Cα–Br bond (anti-periplanar) — free rotation around the C–C bond makes that easy here.',
@@ -27,8 +26,7 @@ export const e2: ReactionModule = {
     },
     {
       t: 0.18,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.3,
+      frames: [{ d: 1 }],
       label: { en: 'The base approaches Hβ', es: 'La base se aproxima al Hβ' },
       desc: {
         en: 'A strong base approaches the β-hydrogen. Nothing has broken yet — unlike SN1/E1, there is no ionization step first: Br is still fully bonded to Cα.',
@@ -37,8 +35,7 @@ export const e2: ReactionModule = {
     },
     {
       t: 0.4,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.56,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'Concerted step — three arrows at once', es: 'Paso concertado — tres flechas a la vez' },
       desc: {
         en: 'E2 is concerted: no carbocation ever forms. Three curved arrows appear at the same time — (1) the base\u2019s lone pair attacks Hβ, (2) the Cβ–H electrons shift into the space between Cα and Cβ to become the new π bond, and (3) the Cα–Br electrons leave with the bromine. This is the key difference from E1, where the same overall change happens, but as two separate steps through a real carbocation intermediate.',
@@ -47,8 +44,7 @@ export const e2: ReactionModule = {
     },
     {
       t: 0.66,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.85,
+      frames: [{ d: 2 }],
       label: { en: 'Bonds finish breaking, π bond completes', es: 'Los enlaces terminan de romperse, se completa el π' },
       desc: {
         en: 'The C–H and C–Br σ bonds keep fading out exactly as the new C=C π bond fills in — never a charged carbon sitting alone in between. Br⁻ moves away and the base is becoming protonated.',
@@ -57,8 +53,7 @@ export const e2: ReactionModule = {
     },
     {
       t: 1.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 1.0,
+      frames: [{ d: 3 }],
       label: { en: 'Products', es: 'Productos' },
       desc: {
         en: '2-methylpropene forms (the C=C bond is complete), along with bromide ion and the protonated base (B–H) — the conjugate acid of the original base.',
@@ -79,8 +74,5 @@ export const e2: ReactionModule = {
     },
     visible: t > 0.36 && t < 0.76,
   }),
-  scheme: [
-    { left: 2, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

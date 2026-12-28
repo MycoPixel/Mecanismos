@@ -1,6 +1,6 @@
 import type { ReactionModule } from '../../engine/types';
 import { profileCurve } from '../../engine/math';
-import { MoleculeView } from './MoleculeView';
+import { grignard as mechanism } from '../mechanisms';
 
 // Perfil de energía construido por tramos entre puntos de control, con
 // smoothstep entre ellos. Se usa `profileCurve` (compartido con el resto de los
@@ -45,8 +45,7 @@ export const grignard: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.04,
+      frames: [{ d: 0 }],
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'Acetone and methylmagnesium bromide. The C–Mg bond is not a normal covalent bond: magnesium is far less electronegative than carbon, so the bond is strongly polarized, C δ− and Mg δ+. We draw it the ionic way — CH₃⁻ with a lone pair and a negative charge, and MgBr⁺ as the counterion. That carbanion-like carbon is a powerful nucleophile, which is exactly why Grignard reagents react with almost every carbonyl.',
@@ -55,8 +54,7 @@ export const grignard: ReactionModule = {
     },
     {
       t: 0.18,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.4,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'The carbanion attacks the carbonyl carbon', es: 'El carbanión ataca al carbono del carbonilo' },
       desc: {
         en: 'The carbon of CH₃⁻ pushes its lone pair onto the carbonyl carbon, and it attacks roughly perpendicular to the C=O bond — from above and to one side, not straight down the oxygen. That approach angle matters: it is what sets the stereochemistry you get. Meanwhile the C=O π electrons must go somewhere, and they move onto the oxygen. Two arrows, one step — this is a concerted addition, not a substitution.',
@@ -65,8 +63,7 @@ export const grignard: ReactionModule = {
     },
     {
       t: 0.46,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.52,
+      frames: [{ d: 1 }],
       label: { en: 'Magnesium alkoxide intermediate', es: 'Intermediario alcóxido de magnesio' },
       desc: {
         en: 'The carbonyl carbon now has four bonds and is sp³: the π bond is gone and a new C–C bond has taken its place. Watch the oxygen as the charge bookkeeping runs — it started with two lone pairs, and the π pair it just received makes three, plus a formal negative charge. That charge on an electronegative atom is why this step is strongly exothermic. Crucially, nothing has left the molecule: this is an alkoxide, not an alcohol.',
@@ -75,8 +72,7 @@ export const grignard: ReactionModule = {
     },
     {
       t: 0.64,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.84,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'The alkoxide is protonated', es: 'El alcóxido se protona' },
       desc: {
         en: 'This is the workup, and it is a second concerted two-arrow step. A lone pair on the alkoxide oxygen grabs a hydrogen from water, and the electrons of that O–H bond fall back onto the water\'s oxygen. Watch what that does to the water: it had two hydrogens, and it gave one away, so it is no longer water but hydroxide — a third lone pair and a negative charge appear on it as the bond breaks. The alkoxide charge is cancelled at the same moment: the alcohol\'s oxygen is neutral and keeps just two lone pairs, because one of its three became the new O–H bond. This barrier is almost flat — proton transfer is far faster than the C–C bond-forming step.',
@@ -85,8 +81,7 @@ export const grignard: ReactionModule = {
     },
     {
       t: 1.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Products', es: 'Productos' },
       desc: {
         en: 'tert-Butanol, plus the hydroxide that pairs with the magnesium to give a magnesium salt in the aqueous layer. Note that all three substituents on the carbonyl carbon are now identical, so the tetrahedral intermediate was never stereogenic and there is no stereochemistry to report — with two different groups on the ketone, this same mechanism would hand back a racemic alcohol. In practice you would acidify with H₃O⁺ rather than plain water, but the step that matters is the same one drawn here: the alkoxide only becomes the alcohol when something donates it a proton.',
@@ -111,23 +106,5 @@ export const grignard: ReactionModule = {
     },
     visible: t > 0.44 && t < 0.8,
   }),
-  // Reacción de adición: no hay grupo saliente, así que los tres ítems
-  // universales (par del nucleófilo, par del grupo saliente, enlace σ)
-  // mentirían. El bloque genérico se apaga con universalLegend: false.
-  universalLegend: false,
-  extraLegend: [
-    {
-      en: 'Carbanion-like carbon (polarized C–Mg bond)',
-      es: 'Carbono tipo carbanión (enlace C–Mg polarizado)',
-    },
-    {
-      en: 'Negative charge on oxygen — the alkoxide, before the workup',
-      es: 'Carga negativa en el oxígeno: el alcóxido, antes del trabajo final',
-    },
-  ],
-  scheme: [
-    { left: 1, right: 2 },
-    { left: 3, right: 4, note: { en: 'H₂O', es: 'H₂O' } },
-  ],
-  MoleculeView,
+  mechanism,
 };

@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { sn1 as mechanism } from '../mechanisms';
 
 // SN1 y E1 comparten carbocatión, así que comparten perfil: misma curva, misma
 // historia. Puntos de control porque lo que hay que ver son DOS barreras y un
@@ -41,8 +41,7 @@ export const sn1: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.02,
+      frames: [{ d: 0 }],
       label: { en: 'Reactant', es: 'Reactivo' },
       desc: {
         en: 'Tert-butyl bromide, with a tetrahedral central carbon. Note on conditions: with a strong base like HO⁻, tertiary halides preferentially undergo E2 elimination. SN1 substitution is modeled here under solvolytic conditions (polar protic solvent/neutral nucleophiles) to show the substitution path.',
@@ -51,8 +50,7 @@ export const sn1: ReactionModule = {
     },
     {
       t: 0.1,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.19,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'Ionization', es: 'Ionización' },
       desc: {
         en: 'The C–Br bond breaks heterolytically: bromine takes the electron pair and leaves on its own.',
@@ -61,8 +59,7 @@ export const sn1: ReactionModule = {
     },
     {
       t: 0.34,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.5,
+      frames: [{ d: 1 }],
       label: { en: 'Carbocation (intermediate)', es: 'Carbocatión (intermedio)' },
       desc: {
         en: 'The carbon becomes planar (sp²), with an empty p orbital perpendicular to that plane. This is a real intermediate and the slow, rate-determining step.',
@@ -71,8 +68,7 @@ export const sn1: ReactionModule = {
     },
     {
       t: 0.66,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.9,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'Nucleophilic attack', es: 'Ataque nucleofílico' },
       desc: {
         en: 'Hydroxide attacks the empty p orbital from one of the two faces. The other face is equally available, which produces racemization if the carbon were a stereocenter.',
@@ -81,8 +77,7 @@ export const sn1: ReactionModule = {
     },
     {
       t: 1.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Product', es: 'Producto' },
       desc: {
         en: 'The tertiary alcohol forms and the carbon becomes tetrahedral again, now with oxygen in place of bromine.',
@@ -106,10 +101,5 @@ export const sn1: ReactionModule = {
     },
     visible: t > 0.4 && t < 0.92,
   }),
-  extraLegend: [{ en: 'Empty p orbital (SN1 intermediate)', es: 'Orbital p vacío (intermedio de SN1)' }],
-  scheme: [
-    { left: 1, right: 2 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

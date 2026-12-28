@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { imina as mechanism } from '../mechanisms';
 
 // Cuatro barreras, tres valles reales. La adición es rápida; el paso lento es
 // la deshidratación (protonar el OH y perder agua cuesta), que es donde la
@@ -41,7 +41,7 @@ export const imina: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      figureT: 0.02,
+      frames: [{ d: 0 }],
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'Acetaldehyde and methylamine. The amine nitrogen carries the lone pair that makes it a nucleophile, and the carbonyl carbon is the electrophile: the C=O π bond has already leaned its electrons toward oxygen, leaving the carbon hungry. Everything that follows is acid-base choreography around one addition, so watch the protons — the reaction runs only in a narrow pH window: too acidic and the amine is protonated (no lone pair, no attack), too basic and the OH that must leave stays a poor leaving group.',
@@ -50,7 +50,7 @@ export const imina: ReactionModule = {
     },
     {
       t: 0.1,
-      figureT: 0.34,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'Nucleophilic attack', es: 'Ataque nucleofílico' },
       desc: {
         en: 'Two arrows, one step: the nitrogen lone pair bonds to the carbonyl carbon, and the π pair retires onto the oxygen. The tetrahedral intermediate is a zwitterion — O⁻ and N⁺ born in the same motion, charges that add to zero. This is exactly the first half of every carbonyl addition (Grignard, hydride, hydration): attack and π-break are one event, not two.',
@@ -59,16 +59,16 @@ export const imina: ReactionModule = {
     },
     {
       t: 0.38,
-      figureT: 0.57,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'The protons rearrange', es: 'Los protones se reacomodan' },
       desc: {
-        en: 'The alkoxide O⁻ is a strong base, and the nearest proton available is the one hanging on the N⁺ that just attacked. One arrow: the N–H bond pair travels to the oxygen. Both charges cancel in the same motion and the intermediate settles as a neutral carbinolamine — the alcohol-amine that every imine, oxime and hydrazone passes through. In water this shuttling is done by the solvent; drawing it intramolecularly just keeps the arrows on one molecule.',
-        es: 'El alcóxido O⁻ es una base fuerte, y el protón más a mano es el que cuelga del N⁺ que recién atacó. Una flecha: el par del enlace N–H viaja hacia el oxígeno. Las dos cargas se cancelan en el mismo movimiento y el intermediario queda como carbinolamina neutra — el alcohol-amina por el que pasan todas las iminas, oximas e hidrazonas. En agua este lanzadera lo hace el solvente; dibujarlo intramolecular sólo mantiene las flechas sobre una molécula.',
+        en: 'The alkoxide O⁻ is a strong base, and the nearest proton available is the one hanging on the N⁺ that just attacked. Two arrows: an oxygen lone pair takes that hydrogen and the N–H bond pair stays on the nitrogen. Both charges cancel in the same motion and the intermediate settles as a neutral carbinolamine — the alcohol-amine that every imine, oxime and hydrazone passes through. In water this shuttling is done by the solvent; drawing it on a single molecule just keeps the picture short.',
+        es: 'El alcóxido O⁻ es una base fuerte, y el protón más a mano es el que cuelga del N⁺ que recién atacó. Dos flechas: un par libre del oxígeno toma ese hidrógeno y el par del enlace N–H se queda en el nitrógeno. Las dos cargas se cancelan en el mismo movimiento y el intermediario queda como carbinolamina neutra — el alcohol-amina por el que pasan todas las iminas, oximas e hidrazonas. En agua este traspaso lo hace el solvente; dibujarlo en una sola molécula sólo acorta el esquema.',
       },
     },
     {
       t: 0.62,
-      figureT: 0.86,
+      frames: [{ d: 2, arrows: true }, { d: 3, arrows: true }],
       label: { en: 'Protonation and loss of water', es: 'Protonación y salida del agua' },
       desc: {
         en: 'This is the acid catalysis doing real work. First the hydronium hands a proton to the OH — turning a bad leaving group into a superb one. Then two concerted arrows: the nitrogen lone pair builds the C=N π bond while the C–O bond breaks and the pair leaves with the water. The iminium ion is born charged, and the water that just left drifts away carrying its own pair. Notice the bookkeeping: the π of C=N comes from the N lone pair, not from anywhere else.',
@@ -77,7 +77,7 @@ export const imina: ReactionModule = {
     },
     {
       t: 0.9,
-      figureT: 0.985,
+      frames: [{ d: 4, arrows: true }],
       label: { en: 'Deprotonation: the imine', es: 'Desprotonación: la imina' },
       desc: {
         en: 'A water molecule takes the last proton off the iminium nitrogen. Two arrows: the base lone pair grabs the H, and the N–H pair falls back onto the nitrogen, neutralizing it. The base leaves as H₃O⁺ — the acid is regenerated, which is what "catalyzed" means: H⁺ is consumed in one step and reborn in the next. The product is the imine, C=N, the nitrogen cousin of the carbonyl.',
@@ -86,7 +86,7 @@ export const imina: ReactionModule = {
     },
     {
       t: 1.0,
-      figureT: 1.0,
+      frames: [{ d: 5 }],
       label: { en: 'Product', es: 'Producto' },
       desc: {
         en: 'N-methyl ethanimine plus water. The net change: the C=O oxygen traded places with the N–H of the amine, and one H₂O paid the bill. Because every step is reversible, the flask needs help — removing water (molecular sieves, azeotropic distillation) or using excess amine pushes the equilibrium to the right. Le Chatelier at the service of synthesis.',
@@ -115,21 +115,5 @@ export const imina: ReactionModule = {
     },
     visible: t > 0.5 && t < 0.92,
   }),
-  universalLegend: true,
-  extraLegend: [
-    {
-      en: 'Lone pairs of the water shuttles (hydronium acid, water base)',
-      es: 'Pares libres de las moléculas de agua (lanzadera de protones)',
-    },
-  ],
-  scheme: [
-    // los intermedios de esta reacción viven ENTRE pasos (no hay pasos-estado):
-    // rightT apunta a cada instante limpio: tetraédrico (0.35), carbinolamina
-    // (0.57), ion iminio + agua (0.9), imina final (paso 5)
-    { left: 1, rightT: 0.35 },
-    { left: 2, rightT: 0.57 },
-    { left: 3, rightT: 0.9, note: { en: '–H₂O', es: '–H₂O' } },
-    { left: 4, right: 5, note: { en: '–H⁺', es: '–H⁺' } },
-  ],
-  MoleculeView,
+  mechanism,
 };

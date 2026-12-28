@@ -1,5 +1,6 @@
 import type { Lang } from '../engine/types';
 import { tr } from '../i18n/strings';
+import { Icon } from './icons';
 
 interface PlaybackControlsProps {
   t: number;
@@ -17,15 +18,24 @@ interface PlaybackControlsProps {
   lang: Lang;
 }
 
+const RATES = [0.5, 1, 1.5];
+
 export function PlaybackControls({
   t, playing, onPlayPause, onReset, onSeek, onStep, canStepBack, canStepFwd,
   rate, onRateChange, onExportSvg, exportDone, lang,
 }: PlaybackControlsProps) {
-  const rates = [0.5, 1, 1.5];
-
   return (
-    <>
-      <div className="slider-row">
+    <div className="controls">
+      <div className="transport">
+        <button className="icon-btn" onClick={() => onStep(-1)} disabled={!canStepBack} title={tr('prevStepHint', lang)} aria-label={tr('prevStep', lang)}>
+          <Icon name="prev" />
+        </button>
+        <button className="icon-btn play" onClick={onPlayPause} title={tr('playHint', lang)} aria-label={tr(playing ? 'pause' : 'play', lang)}>
+          <Icon name={playing ? 'pause' : 'play'} />
+        </button>
+        <button className="icon-btn" onClick={() => onStep(1)} disabled={!canStepFwd} title={tr('nextStepHint', lang)} aria-label={tr('nextStep', lang)}>
+          <Icon name="next" />
+        </button>
         <input
           type="range"
           min={0}
@@ -35,44 +45,24 @@ export function PlaybackControls({
           aria-label={tr('sliderLabel', lang)}
           aria-valuetext={`${Math.round(t * 100)}%`}
         />
-        <span className="slider-pct">{Math.round(t * 100)}%</span>
       </div>
-      <div className="btn-row">
-        <button className="action primary" onClick={onPlayPause} title={tr('playHint', lang)}>
-          {playing ? tr('pause', lang) : tr('play', lang)}
-        </button>
-        <button className="action" onClick={onReset}>
-          {tr('reset', lang)}
-        </button>
-        <span className="btn-gap" />
-        <button className="action" onClick={() => onStep(-1)} disabled={!canStepBack} title={tr('prevStepHint', lang)}>
-          {tr('prevStep', lang)}
-        </button>
-        <button className="action" onClick={() => onStep(1)} disabled={!canStepFwd} title={tr('nextStepHint', lang)}>
-          {tr('nextStep', lang)}
-        </button>
-
-        <span className="btn-gap" />
-        <div className="rate-selector" title={tr('speedLabel', lang)}>
-          {rates.map((r) => (
-            <button
-              key={r}
-              className={`rate-btn ${rate === r ? 'active' : ''}`}
-              onClick={() => onRateChange(r)}
-            >
-              {r}×
+      <div className="controls-extra">
+        <div className="rate-selector" role="group" aria-label={tr('speedLabel', lang)}>
+          {RATES.map((r) => (
+            <button key={r} className="rate-btn" aria-pressed={rate === r} onClick={() => onRateChange(r)}>
+              {r.toLocaleString(lang)}×
             </button>
           ))}
         </div>
-
-        <button
-          className={`action export-btn ${exportDone ? 'export-done' : ''}`}
-          onClick={onExportSvg}
-          title={tr('exportSvg', lang)}
-        >
-          {exportDone ? tr('exportSvgDone', lang) : tr('exportSvg', lang)}
+        <button className="text-btn" onClick={onReset}>
+          <Icon name="restart" />
+          {tr('reset', lang)}
+        </button>
+        <button className="text-btn" onClick={onExportSvg}>
+          <Icon name="download" />
+          {tr(exportDone ? 'exportSvgDone' : 'exportSvg', lang)}
         </button>
       </div>
-    </>
+    </div>
   );
 }

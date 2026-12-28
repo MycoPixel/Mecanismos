@@ -111,26 +111,16 @@ Al abrir la app aparece una pantalla inicial para elegir qué mecanismo ver;
 dentro del simulador hay pestañas para saltar entre reacciones sin volver
 a esa pantalla.
 
-## Dos vistas de cada mecanismo
+## Cómo se ve cada mecanismo
 
-Debajo de la ecuación hay un selector con dos modos, y los dos leen la MISMA
-coreografía (los mismos instantes `figureT`), así que nunca se contradicen:
+Los dibujos son estructuras de libro (enlaces, pares libres, cargas formales y
+flechas curvas) generadas desde datos, en `src/reactions/mechanisms.ts`. Hay
+tres vistas, y las dos primeras salen de los mismos datos:
 
-- **⚡ Simulación** — la vista interactiva de siempre: animación sincronizada
-  con el diagrama de energía, scrubbing, lista de pasos que scrollea con la
-  reacción.
-- **📖 Esquema de libro** — el mecanismo COMPLETO desplegado de una vez, como
-  en un libro de texto: una fila por paso con las flechas curvas dibujadas
-  sobre la estructura que reacciona (izquierda), el estado resultante limpio
-  (derecha), la anotación de la flecha (`–H₂O`, `hν`, `H₂O`...) y el nombre
-  del paso como pie de figura. Ideal para imprimir, sacar capturas o leer el
-  mecanismo entero de un tirón.
-
-Las filas de cada reacción viven en su módulo como `scheme: SchemeRow[]`
-(índices de pasos + anotaciones; ver `SchemeRow` en `src/engine/types.ts`).
-El panel "resultado" apaga todas las flechas mediante `HideArrowsContext`
-(`src/engine/arrowsContext.tsx`), que consume `CurvedArrow` — un solo punto
-de corte, sin tocar ninguna `MoleculeView`.
+- **Animación**: las flechas se trazan y los átomos pasan a la estructura
+  siguiente, sincronizados con el diagrama de energía y la lista de pasos.
+- **Esquema**: el mecanismo completo de una vez, como en un libro.
+- **Quiz**: preguntas de práctica.
 
 ## Idioma
 
@@ -187,158 +177,38 @@ npm run lint      # revisa el código con oxlint
 
 ```
 src/
-  engine/          Motor genérico, sin conocimiento de ninguna reacción
-    types.ts         Contrato ReactionModule (con LocalizedText para todo texto)
-    math.ts           Funciones puras: interpolación, curvas, geometría de Bézier
-    CurvedArrow.tsx   Flecha de electrones reutilizable (con punta sincronizada)
-    arrowsContext.tsx Contexto HideArrows: apaga flechas (paneles "resultado" del esquema)
-    LonePair.tsx      Par de electrones libres (dos puntos)
-    EnergyDiagram.tsx Diagrama de energía genérico
-    usePlayback.ts    Hook de reproducción (play/pausa/scrub/tween a paso)
-    useTheme.ts       Hook de tema claro/oscuro/sistema
-    useLanguage.ts    Hook de idioma (autodetección + toggle EN/ES)
-  i18n/
-    strings.ts       Diccionario de texto fijo de la UI, por idioma
-  components/      Piezas de UI genéricas (controles, scrubber, lista de pasos, esquema de libro, pantalla inicial, toggles)
+  engine/
+    chem.ts          Átomos, enlaces y flechas: cada estructura sale de aplicar las flechas
+    geometry.ts      Posiciones de etiquetas, pares, cargas y forma de las flechas
+    MechanismSvg.tsx Dibujo SVG, con la transición animada entre dos estructuras
+    timeline.ts      Qué estructura y qué flechas se ven en cada instante
+    EnergyDiagram.tsx, usePlayback.ts, useTheme.ts, useLanguage.ts, types.ts
+  components/        Pantalla inicial, figura fija, pasos, controles, esquema, quiz
   reactions/
-    sn2/             Módulo de la reacción SN2
-    sn1/             Módulo de la reacción SN1
-    snar/            Módulo de la reacción SNAr
-    e1/              Módulo de la reacción E1
-    e1cb/            Módulo de la reacción E1cb
-    e2/              Módulo de la reacción E2
-    grignard/        Módulo de la reacción de Grignard (adición)
-    hbr/             Módulo de la adición de HBr (Markovnikov)
-    bromonium/       Módulo de la halogenación con Br₂ (ion bromonio)
-    eas/             Módulo de la nitración del benceno (SEAr)
-    aldol/           Módulo de la adición aldólica (enolatos)
-    michael/         Módulo de la adición de Michael (1,4)
-    imina/           Módulo de la formación de iminas (C=N)
-    wittig/          Módulo de la reacción de Wittig (ylido + carbonilo)
-    dielsalder/      Módulo de la cicloadición [4+2]
-    sapon/           Módulo de la saponificación (acílica)
-    radical/         Módulo de la cloración radicalaria (cadena)
-    index.ts         Registro central — acá se listan las reacciones activas
-  App.tsx          Orquesta pantalla inicial + selector de reacción + canvas + controles
+    mechanisms.ts    Las estructuras y flechas de todas las reacciones
+    <clave>/         Textos, pasos y perfil de energía de cada una
+    index.ts         Registro central
+scripts/
+  check-mechanisms.mjs  Revisa valencias, cargas y referencias (`npm test`)
 ```
 
-## Cómo agregar una reacción nueva (por ejemplo, E3 hipotético)
+## Cómo agregar una reacción nueva
 
-Cada reacción es un módulo independiente y autocontenido — no hay que tocar
-el motor ni las demás reacciones para agregar una.
+1. En `src/reactions/mechanisms.ts`, declarar un `Mechanism`: los átomos con su
+   posición (en largos de enlace), los enlaces y las etapas. Cada etapa puede
+   mover, agregar o quitar átomos y llevar flechas. No se dibujan los productos
+   a mano: salen de aplicar las flechas, así que cargas y pares libres no se
+   pueden descuadrar.
+2. Crear `src/reactions/<clave>/index.tsx` con un `ReactionModule`: textos en
+   `en` y `es`, perfil de energía y pasos. Cada paso dice qué estructuras se
+   ven (`frames: [{ d: 1, arrows: true }]`).
+3. Registrarla en `src/reactions/index.ts` y en `MECHANISMS`.
+4. Correr `npm test` y mirar el esquema en pantalla.
 
-1. Crear la carpeta `src/reactions/<clave>/`.
-2. Dentro, `MoleculeView.tsx`: un componente que recibe `{ t: number }`
-   (la coordenada de reacción, de 0 a 1) y devuelve el SVG de la molécula
-   en ese instante. Usar `src/reactions/sn2/MoleculeView.tsx`,
-   `src/reactions/e1/MoleculeView.tsx`, `src/reactions/e2/MoleculeView.tsx`
-   o `src/reactions/snar/MoleculeView.tsx` como plantilla: ahí está el
-   patrón para animar posiciones con `lerp`/`smoothstep`, dibujar flechas con
-   `<CurvedArrow>` y pares libres con `<LonePair>` — y, en el caso de E2, cómo
-   mostrar varias flechas en la misma ventana temporal para un mecanismo
-   concertado. Ojo con `<LonePair>`: su `dx`/`dy` es un vector de
-   desplazamiento desde el átomo (hace `cx + dx`), no una dirección a
-   normalizar.
-
-   Cuatro errores que ni el compilador ni una mirada rápida detectan, y que
-   conviene contar en el DOM en vez de estimar a ojo:
-
-   - **Contá los pares libres por valencia.** O de carbonilo neutro: 2; O de
-     éter/alcoxilo: 2, y 3 al pasar a alcóxido; Br⁻: 4; carbono carbaniónico: 1.
-   - **Un doble enlace son dos líneas coexistiendo en opacidad completa**,
-     sólo desplazadas unos píxeles. Cruzarlas con opacidades complementarias
-     hace que nunca se vea el doble enlace y el carbonilo se lee como un
-     alcohol.
-   - **No superpongas dos formas de resonancia.** Dibujar a la vez la forma
-     C⁻ y la O⁻ de un enolato muestra una especie con dos cargas negativas.
-   - **Sumá las cargas y comprobá que dan cero en todos los frames.** Es
-     distinto del punto anterior: aquí no se trata de una especie mal dibujada
-     sino de una cuenta que no cierra a mitad de una transición, y el ojo no la
-     ve. Hay que enumerar el DOM y sumar las opacidades de cada glifo de carga,
-    glifo por glifo. En Grignard la carga migra del carbono nucleofílico al
-     oxígeno del alcóxido y de ahí al del agua, mientras el "+" del Mg no se
-     mueve: es fácil dejar un tramo con dos "−" dibujados a la vez.
-     Dibujá la que justifica la flecha que viene y describí la otra en el
-     texto del paso.
-3. Dentro, `index.tsx`: exporta un objeto que cumple la interfaz
-   `ReactionModule` (ver `src/engine/types.ts`) — título, ecuación,
-   resumen de una línea (para la tarjeta de la pantalla inicial), pasos
-   con sus descripciones, perfil de energía (`curve` + `peaks`), velocidad
-   de reproducción opcional (`speed`) y badge/leyenda extra opcionales
-   (`badge`, `extraLegend`). Todo el texto visible va como `LocalizedText`,
-   con clave `en` y `es` — incluida la `equation`: la notación en sí es la
-   misma en los dos idiomas, pero el nombre del intermediario o del estado
-   de transición que va en medio de la línea sí se traduce.
-
-   El perfil de energía es una función `curve(x) → e`, con `x` en `[0,1]` y
-   la energía `e` en unidades arbitrarias. El diagrama escala solo el rango
-   vertical, así que la curva puede dar valores negativos: eso dibuja una
-   reacción **exotérmica**, con los productos por debajo de los reactivos.
-   El `0` es el nivel de los reactivos y sobre él se dibuja el eje.
-
-   ```js
-   curve: (x) => 4 * x * (1 - x) + 0.4 * x   // endotérmica
-   curve: (x) => 4 * x * (1 - x)             // isoenergética
-   curve: (x) => 4 * x * (1 - x) - 0.5 * x   // exotérmica
-   ```
-
-   En `peaks`, declará la `x` de cada estado de transición (o intermediario,
-   con `below: true`) donde la curva realmente tiene su máximo o su mínimo;
-   si la declarás lejos del ápice, la etiqueta queda desalineada.
-
-   Para un mecanismo de **dos etapas** no sumes gaussianas: dos campanas
-   anchas se solapan y levantan un bulto en el medio, así que el
-   intermediario queda como un máximo local (cuando tendría que ser el
-   mínimo) y aparecen valles espurios sin etiquetar. Usá `profileCurve` de
-   `engine/math.ts`, que interpola por tramos los puntos de control con
-   `smoothstep`: cada punto es exacto, los reactivos quedan en `e = 0` y las
-   etiquetas de `peaks` caen justo en el ápice.
-
-   ```js
-   const PROFILE = [
-     [0.0,  0.0],   // reactivos
-     [0.28, 1.0],   // ‡₁
-     [0.52, 0.3],   // intermediario: tiene que ser un MÍNIMO local
-     [0.78, 0.78],  // ‡₂
-     [1.0, -0.1],   // productos
-   ];
-   ```
-
-   El `t` de cada paso tiene que caer **dentro** de la ventana temporal de las
-   flechas que ese paso describe. Si el paso arranca después de que su flecha
-   ya se dibujó, el usuario ve la flecha con el subtítulo del paso anterior.
-   Así fue como se colaron las de SNAr: se dibujaban enteras durante el paso
-   "¿por qué importa el nitro?", que es una explicación sin animación. Al
-   revés también: la meseta de `speed` tiene que caer en el paso que
-   merece ser mirado (en SN1 y E1, sobre el carbocatión).
-
-   La leyenda muestra por defecto tres ítems universales (par del
-   nucleófilo/base, par del grupo saliente, enlace σ). Las reacciones de
-   **adición** no tienen grupo saliente, así que deben poner
-   `universalLegend: false` y describir sus propios ítems con
-   `extraLegend`; si no, la leyenda afirmaría que hay un grupo saliente en un
-   mecanismo donde nada se va. `src/reactions/grignard/` es la primera que lo
-   hace.
-
-   En las reacciones donde un mismo electrón cambia de dueño a lo largo del
-   mecanismo, conviene que los dos Dibujos que lo representan sean
-   **complementarios** y sumen 1: en Grignard, el par libre del carbono
-   nucleofílico se apaga exactamente mientras aparece el tercer par libre del
-   oxígeno (es el mismo par, que se Mudó del C al O), y el par que ataca al H
-   se apaga mientras aparece el enlace O–H (es el par, convertido en enlace).
-   Lo mismo con las líneas del C=O: la principal nunca se atenúa y la segunda
-   se desvanece, en vez de cruzarlas.
-
-   Y cuidado con **cuántos hidrógenos tiene el agua** del trabajo final: si el
-   reactivo es H₂O y dona un H, lo que queda es hidróxido (3 pares libres y
-   carga −1), así que el tercer par libre y la carga "−" tienen que aparecer
-   juntos, al romperse el O–H. Si se dibujara con tres H sería hidronio
-   (H₃O⁺, con carga positiva) y entonces el MgBr⁺ quedaría sin contraión al
-   final: la reacción cerraría en +1 en lugar de en cero.
-4. Registrarla en `src/reactions/index.ts`, agregándola al arreglo
-   `REACTIONS`. Aparece automáticamente en la pantalla inicial y en las
-   pestañas del simulador — el resto de la app es genérico y no necesita
-   cambios.
+Notación de flechas: `'o>c'` (par libre a átomo), `'c=o>o'` (par π al oxígeno),
+`'c-br>br'` (enlace que se rompe), `'c1=c2>c2-h'` (hacia otro enlace),
+`'cl.>cl~h'` (un solo electrón; `~` apunta al medio del enlace que se forma).
+Un sufijo como `'|1'` o `'|-1'` fuerza el lado de la curva.
 
 ## Stack
 

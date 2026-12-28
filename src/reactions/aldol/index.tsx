@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { aldol as mechanism } from '../mechanisms';
 
 // Tres barreras y dos valles: la desprotonación α cuesta (romper C–H contra
 // un carbonilo sólo es viable porque el enolato queda estabilizado por
@@ -38,7 +38,7 @@ export const aldol: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      figureT: 0.04,
+      frames: [{ d: 0 }],
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'Two acetaldehyde molecules and a hydroxide. The key players here are the α hydrogens — the ones on the carbon NEXT to the carbonyl. They are far more acidic than ordinary C–H bonds (pKa ≈ 17 vs ≈ 50 for an alkane): if the C–H pair breaks, the electrons can park on the carbonyl. That is why the carbonyl both causes the acidity and later pays it back.',
@@ -47,7 +47,7 @@ export const aldol: ReactionModule = {
     },
     {
       t: 0.12,
-      figureT: 0.44,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'α deprotonation → enolate', es: 'Desprotonación α → enolato' },
       desc: {
         en: 'Three arrows, one concerted step: the OH⁻ lone pair grabs the α hydrogen, the C–H pair becomes a π bond toward the carbonyl carbon, and the carbonyl π drops onto the oxygen. The result is the enolate, drawn here in its O⁻ form (CH₂=CH–O⁻) — but remember it is a resonance hybrid: the negative charge is shared between oxygen and carbon, which is exactly why the carbon end can attack like a nucleophile in the next step.',
@@ -56,7 +56,7 @@ export const aldol: ReactionModule = {
     },
     {
       t: 0.46,
-      figureT: 0.76,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'The enolate attacks the second carbonyl', es: 'El enolato ataca el segundo carbonilo' },
       desc: {
         en: 'Again three concerted arrows: the O⁻ pair re-forms the first C=O, the enolate π swings onto the carbonyl carbon of the SECOND molecule, and that carbonyl π falls onto its own oxygen. A new C–C bond is born — this is the step that builds molecular skeleton, and the reason the aldol reaction is the workhorse of synthesis. The electrophile was always there: any carbonyl carbon is electrophilic, the enolate just needed to exist.',
@@ -65,7 +65,7 @@ export const aldol: ReactionModule = {
     },
     {
       t: 0.78,
-      figureT: 0.97,
+      frames: [{ d: 2, arrows: true }],
       label: { en: 'Alkoxide protonation', es: 'Protonación del alcóxido' },
       desc: {
         en: 'The alkoxide is a strong base, and there is a proton donor right there: the water that was born in step one, when OH⁻ pulled off the α hydrogen. The alkoxide pair takes the proton, and the water leaves as OH⁻. Look at the ledger: the catalyst came out exactly as it came in. The acid–base steps do not consume anything — they only move protons to where the bonds need to be.',
@@ -74,7 +74,7 @@ export const aldol: ReactionModule = {
     },
     {
       t: 1.0,
-      figureT: 1.0,
+      frames: [{ d: 3 }],
       label: { en: 'Product: the aldol', es: 'Producto: el aldol' },
       desc: {
         en: '3-Hydroxybutanal — an aldehyde AND an alcohol in the same molecule, which is where the name aldol comes from (ALDehyde + alcohOL). Under stronger heat this β-hydroxy carbonyl dehydrates to an α,β-unsaturated aldehyde (the condensation proper), and its C=C then invites all the conjugate-addition chemistry. Everything downstream starts with what you just watched: a base, an α hydrogen, and a carbonyl willing to catch the electrons.',
@@ -101,28 +101,5 @@ export const aldol: ReactionModule = {
     },
     visible: t > 0.74,
   }),
-  // No hay grupo saliente: nada se expulsa, sólo se mueven protones y un par.
-  universalLegend: false,
-  extraLegend: [
-    {
-      en: 'OH⁻ lone pair: pulls off the α hydrogen (step 1) and returns it (step 3)',
-      es: 'Par del OH⁻: retira el hidrógeno α (paso 1) y lo devuelve (paso 3)',
-    },
-    {
-      en: 'α C–H pair: becomes the enolate π — this is why α hydrogens are acidic',
-      es: 'Par del C–H α: se vuelve el π del enolato — por eso los hidrógenos α son ácidos',
-    },
-    {
-      en: 'Enolate: nucleophilic at carbon even when drawn as O⁻ (resonance)',
-      es: 'Enolato: nucleófilo por el carbono aun dibujado como O⁻ (resonancia)',
-    },
-  ],
-  scheme: [
-    // sin pasos-estado: enolato (0.46, H ya aterrizado en O_w) y alcóxido
-    // (0.72, ataque completo, antes de que entre el agua) viven ENTRE ventanas
-    { left: 1, rightT: 0.46 },
-    { left: 2, rightT: 0.72 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

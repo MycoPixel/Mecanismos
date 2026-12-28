@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { radical as mechanism } from '../mechanisms';
 
 // Perfil de cadena: la iniciación cuesta caro (romper Cl–Cl en homólisis) y
 // sólo ocurre porque la luz la paga. Las dos propagaciones son barreras más
@@ -38,7 +38,7 @@ export const radical: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      figureT: 0.05,
+      frames: [{ d: 0 }],
       label: { en: 'Methane + chlorine + light', es: 'Metano + cloro + luz' },
       desc: {
         en: 'Methane and chlorine do nothing at all in the dark — mix them and wait forever. Ultraviolet light (or heat) is the trigger, and that single fact tells you the mechanism is radical: hν can break a σ bond into two equal pieces, but it cannot make carbon an electrophile. Everything that follows is electrons moving one at a time, drawn with fishhook (half-headed) arrows.',
@@ -47,7 +47,7 @@ export const radical: ReactionModule = {
     },
     {
       t: 0.1,
-      figureT: 0.32,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'Initiation: homolysis of Cl–Cl', es: 'Iniciación: homólisis del Cl–Cl' },
       desc: {
         en: 'The photon delivers enough energy to split Cl₂ symmetrically: two fishhook arrows leave from the middle of the bond, one toward each chlorine. Each chlorine keeps one electron of the pair — that unpaired electron is drawn as a single dot and makes the atom a radical. Notice the difference with every mechanism you have seen so far: no atom is charged here. A radical is neutral but desperate.',
@@ -56,16 +56,16 @@ export const radical: ReactionModule = {
     },
     {
       t: 0.38,
-      figureT: 0.66,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'Propagation 1: H abstraction', es: 'Propagación 1: abstracción de H' },
       desc: {
-        en: 'Cl· flies at methane: one fishhook carries the chlorine\'s unpaired electron toward the hydrogen, and a second fishhook takes one electron of the C–H bond — the carbon keeps the other. Two half-arrows, one new H–Cl bond, and a methyl radical left behind. This step also explains selectivity: abstracting a C–H bond is the hard part, so the weakest C–H (most substituted, most stable radical) reacts first.',
-        es: 'El Cl· vuela contra el metano: un pez lleva el electrón desapareado del cloro hacia el hidrógeno, y un segundo pez toma UN electrón del enlace C–H — el otro se queda en el carbono. Dos medios-arrows, un enlace H–Cl nuevo y un radical metilo que queda atrás. Este paso también explica la selectividad: abstraer el C–H es lo difícil, así que el C–H más débil (más sustituido, radical más estable) reacciona primero.',
+        en: 'Cl· flies at methane: one fishhook carries the chlorine\'s unpaired electron toward the hydrogen, and a second fishhook takes one electron of the C–H bond — the carbon keeps the other. Three half-arrows in all: one new H–Cl bond, and a methyl radical left behind. This step also explains selectivity: abstracting a C–H bond is the hard part, so the weakest C–H (most substituted, most stable radical) reacts first.',
+        es: 'El Cl· vuela contra el metano: un pez lleva el electrón desapareado del cloro hacia el hidrógeno, y un segundo pez toma UN electrón del enlace C–H — el otro se queda en el carbono. Son tres medias flechas en total: queda un enlace H–Cl nuevo y un radical metilo atrás. Este paso también explica la selectividad: abstraer el C–H es lo difícil, así que el C–H más débil (más sustituido, radical más estable) reacciona primero.',
       },
     },
     {
       t: 0.68,
-      figureT: 0.94,
+      frames: [{ d: 2, arrows: true }],
       label: { en: 'Propagation 2: the chain continues', es: 'Propagación 2: la cadena sigue' },
       desc: {
         en: 'A fresh Cl₂ arrives (the chain feeds on new molecules): the methyl radical\'s lone electron pairs with one electron of a Cl–Cl bond, the C–Cl bond forms, and the OTHER chlorine walks off with a fishhook of its own. Look at what each propagation did: consumed one radical, produced the next one. That is the chain — two steps that regroup into an infinite loop, each molecule of Cl₂ kicking off thousands of turnovers.',
@@ -74,7 +74,7 @@ export const radical: ReactionModule = {
     },
     {
       t: 1.0,
-      figureT: 1.0,
+      frames: [{ d: 3 }],
       label: { en: 'Product: chloromethane', es: 'Producto: clorometano' },
       desc: {
         en: 'CH₃Cl + HCl — and the chain does not end here: it only stops when two radicals meet each other (termination: Cl· + Cl·, or CH₃· + Cl·, or two methyl radicals coupling into ethane). That is why radical reactions give mixtures — every possible termination and every possible over-chlorination happens a little. Compare with everything ionic you have seen: there the story was pairs, charges and leaving groups; here it is singles, dots and regeneration.',
@@ -101,26 +101,5 @@ export const radical: ReactionModule = {
     },
     visible: t > 0.4,
   }),
-  // Radicalario: no hay nucleófilo, ni grupo saliente, ni cargas.
-  universalLegend: false,
-  extraLegend: [
-    {
-      en: 'Fishhook arrow (half head): ONE electron moves this way — not a pair',
-      es: 'Flecha pez (media cabeza): se mueve UN electrón por acá — no un par',
-    },
-    {
-      en: 'Single dot: the unpaired electron that makes a species a radical',
-      es: 'Punto solitario: el electrón desapareado que convierte una especie en radical',
-    },
-    {
-      en: 'Homolysis: the bond pair splits evenly between the two atoms',
-      es: 'Homólisis: el par del enlace se reparte en partes iguales entre los dos átomos',
-    },
-  ],
-  scheme: [
-    { left: 1, rightT: 0.5, note: { en: 'hν', es: 'hν' } },
-    { left: 2, rightT: 0.66 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

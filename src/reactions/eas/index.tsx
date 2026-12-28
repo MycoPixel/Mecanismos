@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { eas as mechanism } from '../mechanisms';
 
 // Dos barreras con el ion arenio como valle real. La adición del electrófilo
 // (romper la aromaticidad) es el paso lento y controlante; la desprotonación
@@ -41,8 +41,7 @@ export const eas: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.04,
+      frames: [{ d: 0 }],
       label: { en: 'The electrophile, ready', es: 'El electrófilo, listo' },
       desc: {
         en: 'Benzene and the nitronium ion, NO₂⁺ — linear, O=N⁺=O, with the positive charge on the nitrogen. The nitronium is generated in situ by the acid mixture: H₂SO₄ protonates the OH of nitric acid, water leaves, and NO₂⁺ remains. Benzene has no lone pair and no leaving group: its nucleophile is the π cloud itself, and the first thing that has to happen is that the ring pays the price of using it — losing aromaticity.',
@@ -51,18 +50,16 @@ export const eas: ReactionModule = {
     },
     {
       t: 0.14,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.44,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'The ring attacks the nitrogen', es: 'El anillo ataca al nitrógeno' },
       desc: {
-        en: 'Three arrows, one concerted step. The π pair of one C=C bond attacks the nitrogen — but nitrogen already has an octet, so one of its N=O π pairs has to leave for an oxygen at the same instant (that is the second arrow). And because the attacked carbon would end up with five bonds, a ring π bond shifts one position over (the third arrow). The carbon keeps its hydrogen: in EAS the electrophile ADDS first and the H leaves later.',
-        es: 'Tres flechas, un solo paso concertado. El par π de un enlace C=C ataca al nitrógeno — pero el nitrógeno ya tiene su octeto, así que uno de los pares π de sus N=O tiene que irse a un oxígeno en el mismo instante (esa es la segunda flecha). Y como el carbono atacado quedaría con cinco enlaces, un enlace π del anillo se corre una posición (la tercera flecha). El carbono conserva su hidrógeno: en SEAr el electrófilo primero SE SUMA y el H se va después.',
+        en: 'Three arrows, one concerted step. The π pair of one C=C bond attacks the nitrogen — but nitrogen already has an octet, so one of its N=O π pairs has to leave for an oxygen at the same instant (that is the second arrow). The third arrow is resonance: a neighbouring ring π bond shifts over and leaves the positive charge on the para carbon. The carbon keeps its hydrogen: in EAS the electrophile ADDS first and the H leaves later.',
+        es: 'Tres flechas, un solo paso concertado. El par π de un enlace C=C ataca al nitrógeno — pero el nitrógeno ya tiene su octeto, así que uno de los pares π de sus N=O tiene que irse a un oxígeno en el mismo instante (esa es la segunda flecha). La tercera flecha es resonancia: el enlace π vecino del anillo se corre y deja la carga positiva en el carbono para. El carbono conserva su hidrógeno: en SEAr el electrófilo primero SE SUMA y el H se va después.',
       },
     },
     {
       t: 0.46,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.54,
+      frames: [{ d: 1 }],
       label: { en: 'Arenium ion (intermediate)', es: 'Ion arenio (intermedio)' },
       desc: {
         en: 'The attacked carbon is now sp³, carrying BOTH the hydrogen and the nitro group, and the ring has lost its aromaticity — four π electrons over five carbons instead of six over six. The positive charge is drawn on the carbon para to the attack; it delocalizes strictly over the two ortho and para carbons of the ring. The strongly electron-withdrawing nitro group does NOT stabilize this cation — which is why nitrobenzene is severely deactivated toward further substitutions. This is the expensive intermediate: compared to SNAr\'s Meisenheimer anion, the arenium sits much higher in energy.',
@@ -71,8 +68,7 @@ export const eas: ReactionModule = {
     },
     {
       t: 0.6,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.88,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'Deprotonation: aromaticity returns', es: 'Desprotonación: vuelve la aromaticidad' },
       desc: {
         en: 'Water — which was created when the acid mixture made the nitronium — takes the proton back. Three arrows, one concerted step: the water lone pair grabs the H, the C–H pair falls back into the ring (restoring the π bond it used to be), and the shifted π bond moves once more to place the positive charge where the water can reach it. Aromaticity is restored, and that is the engine of the whole step.',
@@ -81,8 +77,7 @@ export const eas: ReactionModule = {
     },
     {
       t: 1.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Products', es: 'Productos' },
       desc: {
         en: 'Nitrobenzene plus hydronium. The net change: an H traded for an NO₂, with the acid regenerated — the H₂SO₄ is a catalyst. Notice the family resemblance to SNAr: both are addition–elimination around a temporary loss of aromaticity. The difference is who adds first: in SNAr a NUCLEOPHILE adds and a leaving group departs; in EAS an ELECTROPHILE adds and a proton departs.',
@@ -107,26 +102,5 @@ export const eas: ReactionModule = {
     },
     visible: t > 0.42 && t < 0.62,
   }),
-  // No hay grupo saliente clásico: lo que se va es un protón, no un grupo con
-  // su par. Los tres ítems universales no aplican.
-  universalLegend: false,
-  extraLegend: [
-    {
-      en: 'Electrons of the ring π bond (aromaticity breaks and returns)',
-      es: 'Electrones del enlace π del anillo (la aromaticidad se rompe y vuelve)',
-    },
-    {
-      en: 'Pair of the N=O bond that moves onto oxygen as the nitro forms',
-      es: 'Par del enlace N=O que pasa al oxígeno mientras el nitro se forma',
-    },
-    {
-      en: 'Water acting as the base that removes the proton',
-      es: 'El agua hace de base que retira el protón',
-    },
-  ],
-  scheme: [
-    { left: 1, right: 2 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

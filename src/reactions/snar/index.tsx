@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { snar as mechanism } from '../mechanisms';
 
 // Perfil de dos barreras con un valle real en el medio: el intermediario de
 // Meisenheimer. La adición (romper la aromaticidad) es el paso lento y
@@ -41,8 +41,7 @@ export const snar: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.04,
+      frames: [{ d: 0 }],
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'p-Bromonitrobenzene and hydroxide. An aryl halide can do neither SN1 nor SN2: the ring blocks backside attack, and a phenyl cation would be far too unstable. The only way in is addition–elimination, and even that needs an electron-withdrawing group (here the nitro, para to the bromine) to be viable.',
@@ -51,8 +50,7 @@ export const snar: ReactionModule = {
     },
     {
       t: 0.14,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.4,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'The hydroxide adds to the ring', es: 'El hidróxido se suma al anillo' },
       desc: {
         en: 'Three arrows, one concerted step. The hydroxide lone pair attacks the carbon that bears the bromine — not to kick it out, but to ADD to it. That carbon already has four bonds in the making, so a ring π bond has to move one position over, and the next one has to land as a lone pair on the para carbon. Aromaticity is broken in the process: this is why the barrier is the tallest of the whole mechanism.',
@@ -61,8 +59,7 @@ export const snar: ReactionModule = {
     },
     {
       t: 0.46,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.52,
+      frames: [{ d: 1 }],
       label: { en: 'Meisenheimer intermediate', es: 'Intermediario de Meisenheimer' },
       desc: {
         en: 'The carbon that took the nucleophile is now sp³ — it carries both the OH and the Br — and the ring has lost its aromaticity. The negative charge sits on the carbon bearing the nitro group, exactly para to where the attack happened. This is one resonance contributor of the Meisenheimer intermediate: the charge also delocalizes onto the ortho carbons and even onto the oxygens of the nitro group itself. Without the nitro pulling electrons, this anion would have nowhere to hide and the reaction would not happen.',
@@ -71,8 +68,7 @@ export const snar: ReactionModule = {
     },
     {
       t: 0.6,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.88,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'Elimination: the bromide leaves', es: 'Eliminación: sale el bromuro' },
       desc: {
         en: 'The return trip, also with three concerted arrows. The lone pair on the para carbon goes back into the ring, the shifted π bond returns to its original position, and the C–Br pair leaves with the bromine. Restoring aromaticity is what pays for this step — it is why the second barrier is lower than the first, even though breaking a C–Br bond is not cheap.',
@@ -81,8 +77,7 @@ export const snar: ReactionModule = {
     },
     {
       t: 1.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Products', es: 'Productos' },
       desc: {
         en: 'p-Nitrophenol and bromide. The ring is aromatic again and the OH group is neutral — under the reaction conditions the phenoxide is actually the species present, and the phenol appears on acid workup, but the arrow-pushing core is the addition–elimination drawn here. Notice what never happened: no SN2 inversion, no carbocation — the whole mechanism is a push-pull around a temporary loss of aromaticity.',
@@ -107,15 +102,5 @@ export const snar: ReactionModule = {
     },
     visible: t > 0.42 && t < 0.6,
   }),
-  extraLegend: [
-    {
-      en: 'Negative charge of the Meisenheimer intermediate (delocalized toward the nitro)',
-      es: 'Carga negativa del intermediario de Meisenheimer (deslocalizada hacia el nitro)',
-    },
-  ],
-  scheme: [
-    { left: 1, right: 2 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

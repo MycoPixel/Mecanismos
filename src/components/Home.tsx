@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import type { ReactionModule, ReactionCategory, Lang } from '../engine/types';
-import { tr } from '../i18n/strings';
+import { CATEGORIES, CATEGORY_NAMES, tr } from '../i18n/strings';
+import { MechanismSvg } from '../engine/MechanismSvg';
+import { figureBox, filmOf } from '../engine/timeline';
 
 interface HomeProps {
   reactions: ReactionModule[];
@@ -8,15 +10,12 @@ interface HomeProps {
   lang: Lang;
 }
 
-const CATEGORY_NAMES: Record<ReactionCategory, { en: string; es: string }> = {
-  substitution: { en: 'Substitution', es: 'Sustitución' },
-  elimination: { en: 'Elimination', es: 'Eliminación' },
-  addition: { en: 'Addition', es: 'Adición' },
-  carbonyl: { en: 'Carbonyl & Enolates', es: 'Carbonilo y Enolatos' },
-  aromatic: { en: 'Aromatic', es: 'Aromáticas' },
-  pericyclic: { en: 'Pericyclic', es: 'Pericíclicas' },
-  radical: { en: 'Radical', es: 'Radicalaria' },
-};
+/** Miniatura: el primer dibujo con flechas, que es el que identifica al mecanismo. */
+function Thumbnail({ reaction }: { reaction: ReactionModule }) {
+  const { scenes } = filmOf(reaction.mechanism);
+  const scene = scenes.find((s) => s.arrows.length > 0) ?? scenes[0];
+  return <MechanismSvg a={scene} arrows={1} box={figureBox(scene)} title="" />;
+}
 
 export function Home({ reactions, onSelect, lang }: HomeProps) {
   const [search, setSearch] = useState('');
@@ -35,16 +34,7 @@ export function Home({ reactions, onSelect, lang }: HomeProps) {
     });
   }, [reactions, search, selectedCat, lang]);
 
-  const categories: (ReactionCategory | 'all')[] = [
-    'all',
-    'substitution',
-    'elimination',
-    'addition',
-    'carbonyl',
-    'aromatic',
-    'pericyclic',
-    'radical',
-  ];
+  const categories: (ReactionCategory | 'all')[] = ['all', ...CATEGORIES];
 
   return (
     <div>
@@ -53,30 +43,27 @@ export function Home({ reactions, onSelect, lang }: HomeProps) {
 
       <div className="home-search-bar">
         <input
-          type="text"
+          type="search"
           className="search-input"
+          aria-label={tr('searchPlaceholder', lang)}
           placeholder={tr('searchPlaceholder', lang)}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        {search && (
-          <button className="search-clear-btn" onClick={() => setSearch('')}>
-            ✕
-          </button>
-        )}
-      </div>
+        </div>
 
-      <div className="category-filter-row" role="tablist">
+      <div className="category-filter-row">
         {categories.map((cat) => {
           const label = cat === 'all' ? tr('allCategories', lang) : CATEGORY_NAMES[cat][lang];
           const count = cat === 'all' ? reactions.length : reactions.filter((r) => r.category === cat).length;
           return (
             <button
               key={cat}
-              className={`cat-pill ${selectedCat === cat ? 'active' : ''}`}
+              className="cat-pill"
+              aria-pressed={selectedCat === cat}
               onClick={() => setSelectedCat(cat)}
             >
-              {label} <span className="cat-count">({count})</span>
+              {label} <span className="cat-count">{count}</span>
             </button>
           );
         })}
@@ -85,28 +72,29 @@ export function Home({ reactions, onSelect, lang }: HomeProps) {
       {filteredReactions.length === 0 ? (
         <div className="no-results-box">
           <p>{tr('noResults', lang)}</p>
-          <button className="action" onClick={() => { setSearch(''); setSelectedCat('all'); }}>
-            {lang === 'es' ? 'Mostrar todas' : 'Show all'}
+          <button className="text-btn" onClick={() => { setSearch(''); setSelectedCat('all'); }}>
+            {tr('showAll', lang)}
           </button>
         </div>
       ) : (
-        <div className="home-grid">
-          {filteredReactions.map((r) => {
-            const catName = r.category ? CATEGORY_NAMES[r.category][lang] : null;
-
-            return (
-              <button key={r.key} className="reaction-card" onClick={() => onSelect(r.key)}>
-                <div className="card-top-tags">
-                  {catName && <span className="card-cat-badge">{catName}</span>}
-                  {r.quiz && r.quiz.length > 0 && <span className="card-quiz-badge">🎯 Quiz</span>}
-                </div>
-                <h3 dangerouslySetInnerHTML={{ __html: r.title[lang] }} />
-                <p className="card-eq" dangerouslySetInnerHTML={{ __html: r.equation[lang] }} />
-                <p className="summary">{r.summary[lang]}</p>
-              </button>
-            );
-          })}
-        </div>
+        CATEGORIES.map((cat) => {
+          const group = filteredReactions.filter((r) => r.category === cat);
+          if (group.length === 0) return null;
+          return (
+            <section key={cat} className="home-group">
+              <h2 className="section-title">{CATEGORY_NAMES[cat][lang]}</h2>
+              <div className="home-grid">
+                {group.map((r) => (
+                  <button key={r.key} className="reaction-card" onClick={() => onSelect(r.key)}>
+                    <Thumbnail reaction={r} />
+                    <h3 dangerouslySetInnerHTML={{ __html: r.title[lang] }} />
+                    <p className="summary">{r.summary[lang]}</p>
+                  </button>
+                ))}
+              </div>
+            </section>
+          );
+        })
       )}
     </div>
   );

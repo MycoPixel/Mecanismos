@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { michael as mechanism } from '../mechanisms';
 
 // Dos barreras y un valle: el ataque conjugado es el paso decisivo y la
 // protonación posterior es rápida. El enolato intermedio queda abajo: la carga
@@ -34,7 +34,7 @@ export const michael: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      figureT: 0.04,
+      frames: [{ d: 0 }],
       label: { en: 'Nucleophile and acceptor', es: 'Nucleófilo y aceptor' },
       desc: {
         en: 'On the left, an acetone enolate (drawn in its C form: the pair sits on the α carbon). On the right, an α,β-unsaturated ketone — an enone. An enone is special: the C=C and the C=O share a π system, so the β carbon carries a partial positive charge even though it is not a carbonyl carbon. The LUMO of the enone has its biggest lobe right there, at the β carbon, and that is where a soft nucleophile aims.',
@@ -43,7 +43,7 @@ export const michael: ReactionModule = {
     },
     {
       t: 0.12,
-      figureT: 0.5,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'Conjugate attack on the β carbon', es: 'Ataque conjugado al Cβ' },
       desc: {
         en: 'Three arrows, one concerted step — and the first one is the whole point: the enolate pair attacks the β carbon, NOT the carbonyl. The π of the C=C shifts one position over (C4=C5 becomes C5=C6), and the carbonyl π drops onto the oxygen. Follow the negative charge: it started on the donor, ran through the π system, and now rests on the oxygen. That is why it is called 1,4 addition: counting from the carbonyl oxygen (1) along the system, the nucleophile bonded at position 4.',
@@ -52,7 +52,7 @@ export const michael: ReactionModule = {
     },
     {
       t: 0.52,
-      figureT: 0.9,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'Protonation at the α carbon', es: 'Protonación en el Cα' },
       desc: {
         en: 'The 1,4 product is itself an enolate, and it has two ways to die: protonate the oxygen (ending up with an enol) or protonate the α carbon (ending up with a ketone). The ketone is far more stable, so the thermodynamic path wins: water donates a proton that the π electrons pick up right at the α carbon, while the O⁻ pair re-forms the C=O. The water leaves as OH⁻ — once again, the base is regenerated.',
@@ -61,7 +61,7 @@ export const michael: ReactionModule = {
     },
     {
       t: 1.0,
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Product: 1,5-dicarbonyl', es: 'Producto: 1,5-dicarbonilo' },
       desc: {
         en: '2,6-Heptanedione — a 1,5-dicarbonyl. Two carbonyls separated by three methylenes: exactly the pattern that intramolecular aldol reactions love, which makes the Michael addition the standard opening move for building rings (the Robinson annulation is a Michael followed by an aldol in the same flask). Compare with the aldol you saw: same enolate chemistry, but here the electrophile was a whole π system instead of a bare carbonyl carbon.',
@@ -86,25 +86,5 @@ export const michael: ReactionModule = {
     },
     visible: t > 0.16 && t < 0.62,
   }),
-  // No hay grupo saliente en ninguna de las dos fases.
-  universalLegend: false,
-  extraLegend: [
-    {
-      en: 'Enolate pair: the soft Michael donor — it aims at the β carbon',
-      es: 'Par del enolato: el donante blando de Michael — apunta al Cβ',
-    },
-    {
-      en: 'Enone π system: shuffles the charge from the β carbon to the oxygen',
-      es: 'Sistema π de la enona: corre la carga del Cβ hasta el oxígeno',
-    },
-    {
-      en: 'The proton lands at the α carbon (where the enolate kept its carbanion form)',
-      es: 'El protón cae en el Cα (donde el enolato conservaba su forma carbanión)',
-    },
-  ],
-  scheme: [
-    { left: 1, rightT: 0.6 },
-    { left: 2, right: 3 },
-  ],
-  MoleculeView,
+  mechanism,
 };

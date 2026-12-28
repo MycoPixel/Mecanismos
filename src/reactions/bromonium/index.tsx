@@ -1,6 +1,6 @@
 import { profileCurve } from '../../engine/math';
 import type { ReactionModule } from '../../engine/types';
-import { MoleculeView } from './MoleculeView';
+import { bromonium as mechanism } from '../mechanisms';
 
 // Dos barreras con el ion bromonio como valle real. La primera barrera
 // (formar el puente de tres centros) es la más alta; abrir el anillo es más
@@ -38,8 +38,7 @@ export const bromonium: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.04,
+      frames: [{ d: 0 }],
       label: { en: 'Reactants', es: 'Reactivos' },
       desc: {
         en: 'Propene and molecular bromine. Br₂ is not polarized on its own — both atoms are identical — but the electron-rich π bond polarizes it as it approaches: the near bromine becomes electrophilic (Br δ+), the far one becomes the leaving Br δ−. The alkene supplies the nucleophilic electrons; the halogen supplies both the electrophile and, a moment later, the nucleophile.',
@@ -48,8 +47,7 @@ export const bromonium: ReactionModule = {
     },
     {
       t: 0.12,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.42,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'Concerted addition: formation of the bromonium bridge', es: 'Adición concertada: formación del puente bromonio' },
       desc: {
         en: 'Three arrows, one concerted step: the alkene π pair attacks the near bromine, a lone pair from that same bromine simultaneously back-donates to the adjacent carbon to close the three-membered ring, and the Br–Br pair leaves with the far bromine as bromide (Br⁻). The back-donation delivers a stable cyclic bromonium bridge with two full covalent bonds, completely avoiding an open carbocation.',
@@ -58,8 +56,7 @@ export const bromonium: ReactionModule = {
     },
     {
       t: 0.46,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.54,
+      frames: [{ d: 1 }],
       label: { en: 'Bromonium ion (intermediate)', es: 'Ion bromonio (intermedio)' },
       desc: {
         en: 'A three-membered ring: two carbons and a bromine bridge, with the formal positive charge on the bromine. Why a bridge instead of a planar carbocation like the HBr addition? Because a bromine with lone pairs sitting right next to a cation is too good an electron donor to waste: the bridge is more stable than the open cation, and it has a second consequence — it blocks one entire face of the alkene, which dictates the stereochemistry of the next step.',
@@ -68,8 +65,7 @@ export const bromonium: ReactionModule = {
     },
     {
       t: 0.6,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.88,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'Backside attack: the ring opens anti', es: 'Ataque por atrás: el anillo se abre anti' },
       desc: {
         en: 'The Br⁻ from step one attacks a carbon from the face OPPOSITE the bridge — the only face the bridge leaves free — and the C–Br bond of the bridge breaks toward the bromine, neutralizing it. Two arrows, one concerted step, like an SN2 on a ring. (With an unsymmetrical alkene and a nucleophile different from Br⁻, the attack prefers the MORE substituted carbon, because that C–Br bond carries more carbocation character.)',
@@ -78,8 +74,7 @@ export const bromonium: ReactionModule = {
     },
     {
       t: 1.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Product', es: 'Producto' },
       desc: {
         en: '1,2-Dibromopropane, with the two bromines on OPPOSITE faces — anti addition. Compare with the HBr mechanism: there the carbocation was free and the second attack could come from anywhere; here the bridge locked one face shut, and that lock is why bromination of cycloalkenes gives exclusively trans diaxial-style products. No carbocation ever forms, so no rearrangements either.',
@@ -110,25 +105,5 @@ export const bromonium: ReactionModule = {
           },
     visible: t > 0.42 && t < 0.92,
   }),
-  // Reacción de adición: los tres ítems universales mentirían.
-  universalLegend: false,
-  extraLegend: [
-    {
-      en: 'Electrons of the alkene π bond (they end up shared in the bridge)',
-      es: 'Electrones del enlace π del alqueno (terminan compartidos en el puente)',
-    },
-    {
-      en: 'Bromine bridge of the bromonium ion (formal +)',
-      es: 'Puente de bromo del ion bromonio (+ formal)',
-    },
-    {
-      en: 'Br⁻ released from Br–Br: it attacks in step two',
-      es: 'Br⁻ liberado del Br–Br: ataca en el paso dos',
-    },
-  ],
-  scheme: [
-    { left: 1, right: 2 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };

@@ -1,12 +1,9 @@
-import { useEffect, useRef, type ComponentType } from 'react';
-import type { ReactionStep, Lang, LocalizedText, MoleculeViewProps } from '../engine/types';
+import { useEffect, useRef } from 'react';
+import type { ReactionStep, Lang, LocalizedText } from '../engine/types';
 import { tr } from '../i18n/strings';
-import { StepFigure } from './StepFigure';
 
 interface StepListProps {
   steps: ReactionStep[];
-  /** La misma vista que dibuja la animación, reutilizada para la figura de cada paso. */
-  MoleculeView: ComponentType<MoleculeViewProps>;
   /** Índice del paso activo, derivado de la coordenada de reacción `t`. */
   activeIndex: number;
   playing: boolean;
@@ -19,7 +16,7 @@ interface StepListProps {
 /** Margen entre el bloque de la figura (sticky) y el primer paso. */
 const STAGE_GAP = 12;
 /** Cuánto tiempo se ignoran los scrolls que hacemos nosotros, en ms. */
-const SELF_SCROLL_GUARD_MS = 500;
+const SELF_SCROLL_GUARD_MS = 800;
 /**
  * Tolerancia para considerar que la página está al final. El último paso nunca
  * puede subir hasta la línea de lectura —el documento se acaba justo debajo—,
@@ -30,22 +27,22 @@ const SELF_SCROLL_GUARD_MS = 500;
 const BOTTOM_TOLERANCE_PX = 48;
 
 /**
- * Y —en coordenadas de la ventana— donde empieza la banda de lectura: justo
- * debajo del bloque de la figura.
+ * Y —en coordenadas de la ventana— de la línea de lectura: el paso activo es el
+ * último cuyo borde superior la cruzó.
  *
- * Se mide desde la posición *fijada* del bloque (`top` del CSS más su alto) y
- * no desde su rect actual: antes de que el sticky se active, el rect depende
- * de por dónde vaya el scroll, y leerlo en ese momento dejaba la banda mal
- * calculada y el scrollspy muerto.
+ * En pantallas angostas la figura queda fija arriba y la línea va justo debajo,
+ * medida desde su posición *fijada* (`top` del CSS más su alto) y no desde el
+ * rect actual. En escritorio la figura va al costado y la línea es la altura en
+ * que arranca la lista con la página arriba de todo.
  */
-function readLine(): number {
+function readLine(list: HTMLElement | null): number {
   const stage = document.getElementById('stage');
-  if (!stage) return STAGE_GAP;
-  const cs = getComputedStyle(stage);
-  // Sin sticky (pantalla angosta) la figura se va con el scroll, así que la
-  // banda de lectura arranca arriba de todo.
-  if (cs.position !== 'sticky') return STAGE_GAP;
-  return (parseFloat(cs.top) || 0) + stage.offsetHeight + STAGE_GAP;
+  if (!stage || !list) return STAGE_GAP;
+  const listRect = list.getBoundingClientRect();
+  if (stage.getBoundingClientRect().right <= listRect.left) {
+    return Math.min(listRect.top + window.scrollY + STAGE_GAP, window.innerHeight * 0.5);
+  }
+  return (parseFloat(getComputedStyle(stage).top) || 0) + stage.offsetHeight + STAGE_GAP;
 }
 
 /**
@@ -61,7 +58,7 @@ function readLine(): number {
  * se leería como un gesto del usuario y el seek resultante movería la lista
  * otra vez.
  */
-export function StepList({ steps, MoleculeView, activeIndex, playing, onSeekStep, badge, lang }: StepListProps) {
+export function StepList({ steps, activeIndex, playing, onSeekStep, badge, lang }: StepListProps) {
   const listRef = useRef<HTMLOListElement>(null);
   const activeRef = useRef(activeIndex);
   activeRef.current = activeIndex;
@@ -71,11 +68,11 @@ export function StepList({ steps, MoleculeView, activeIndex, playing, onSeekStep
   const playingRef = useRef(playing);
   playingRef.current = playing;
   /**
-   * Índice al que llevó la lista el scroll del usuario. Si el paso que acaba de
-   * volverse activo es ése, la página ya está donde tiene que estar y no hay que
-   * moverla: si se moviera, pelearía con el dedo del usuario.
+   * Paso pedido por el usuario y todavía en camino. Mientras la animación llega
+   * no se mueve la página por los pasos intermedios; y si el pedido vino de un
+   * scroll, tampoco al llegar, porque pelearía con el dedo.
    */
-  const scrolledToRef = useRef(-1);
+  const pendingRef = useRef<{ index: number; byScroll: boolean } | null>(null);
   const firstRunRef = useRef(true);
 
   // Scrollear -> la reacción sigue al paso. Se recalcula en un rAF porque
@@ -92,10 +89,10 @@ export function StepList({ steps, MoleculeView, activeIndex, playing, onSeekStep
     const activeForScroll = () => {
       const doc = document.documentElement;
       const atBottom =
-        doc.scrollHeight > window.innerHeight + 4 &&
+        window.scrollY > 4 &&
         window.scrollY + window.innerHeight >= doc.scrollHeight - BOTTOM_TOLERANCE_PX;
       if (atBottom) return steps.length - 1;
-      const line = readLine();
+      const line = readLine(listRef.current);
       const items = listRef.current?.querySelectorAll<HTMLElement>('[data-step]');
       if (!items) return 0;
       // El activo es el último cuyo borde superior ya pasó la línea de lectura.
@@ -116,7 +113,7 @@ export function StepList({ steps, MoleculeView, activeIndex, playing, onSeekStep
       if (playingRef.current) return;
       const target = activeForScroll();
       if (target !== activeRef.current) {
-        scrolledToRef.current = target;
+        pendingRef.current = { index: target, byScroll: true };
         seekRef.current(target);
       }
     };
@@ -149,10 +146,15 @@ export function StepList({ steps, MoleculeView, activeIndex, playing, onSeekStep
       firstRunRef.current = false;
       return;
     }
-    if (scrolledToRef.current === activeIndex) return;
+    const pending = pendingRef.current;
+    if (pending && !playingRef.current) {
+      if (pending.index !== activeIndex) return;
+      pendingRef.current = null;
+      if (pending.byScroll) return;
+    }
     const el = listRef.current?.querySelector<HTMLElement>(`[data-step="${activeIndex}"]`);
     if (!el) return;
-    const line = readLine();
+    const line = readLine(listRef.current);
     const viewBottom = window.innerHeight - STAGE_GAP * 2;
     const rect = el.getBoundingClientRect();
     // "¿Está a la vista?" hay que preguntarlo contra la BANDA de lectura, no
@@ -165,8 +167,8 @@ export function StepList({ steps, MoleculeView, activeIndex, playing, onSeekStep
 
   return (
     <section className="steps-section">
-      <h2 className="steps-title">{tr('stepsTitle', lang)}</h2>
-      <p className="steps-hint">{tr('stepsHint', lang)}</p>
+      <h2 className="section-title">{tr('stepsTitle', lang)}</h2>
+      <p className="section-hint">{tr('stepsHint', lang)}</p>
       <ol className="step-list" ref={listRef}>
         {steps.map((s, i) => {
           const state = i === activeIndex ? ' active' : i < activeIndex ? ' done' : '';
@@ -179,6 +181,7 @@ export function StepList({ steps, MoleculeView, activeIndex, playing, onSeekStep
                   // scroll ya pidió un seek: sin este resguardo, el paso al que
                   // se hizo click se pisa con el de la posición de scroll.
                   ignoreUntilRef.current = performance.now() + SELF_SCROLL_GUARD_MS;
+                  pendingRef.current = i === activeRef.current ? null : { index: i, byScroll: false };
                   onSeekStep(i);
                 }}
                 aria-current={i === activeIndex ? 'step' : undefined}
@@ -186,12 +189,6 @@ export function StepList({ steps, MoleculeView, activeIndex, playing, onSeekStep
                 <span className="step-num">{i + 1}</span>
                 <span className="step-body">
                   <span className="step-head">{s.label[lang]}</span>
-                  <StepFigure
-                    MoleculeView={MoleculeView}
-                    t={s.figureT}
-                    label={s.label[lang]}
-                    figureLabel={tr('stepFigureLabel', lang)}
-                  />
                   <span className="step-desc">{s.desc[lang]}</span>
                 </span>
               </button>

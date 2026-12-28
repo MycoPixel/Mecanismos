@@ -1,6 +1,6 @@
 import type { ReactionModule } from '../../engine/types';
 import { profileCurve } from '../../engine/math';
-import { MoleculeView } from './MoleculeView';
+import { e1cb as mechanism } from '../mechanisms';
 
 // La primera barrera es bajísima: la desprotonación de un protón ácido es un
 // equilibrio rápido y favorable, y por eso el enolato queda POR DEBAJO de los
@@ -36,8 +36,7 @@ export const e1cb: ReactionModule = {
   steps: [
     {
       t: 0.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.12,
+      frames: [{ d: 0 }],
       label: { en: 'Reactant', es: 'Reactivo' },
       desc: {
         en: '4-Bromobutan-2-one and a base. Two routes look possible and both would give the same alkene. E1 would need a carbocation on the carbon bearing the bromine — it is primary, so no carbocation forms there. E2 would work, but it would have to pull an ordinary β-hydrogen. The catch is that one β-hydrogen here is not ordinary: it is α to the carbonyl, so it is far more acidic than a typical alkyl C–H.',
@@ -46,8 +45,7 @@ export const e1cb: ReactionModule = {
     },
     {
       t: 0.14,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.56,
+      frames: [{ d: 0, arrows: true }],
       label: { en: 'The base takes the acidic H', es: 'La base toma el H ácido' },
       desc: {
         en: 'The base removes the hydrogen on the carbon next to the carbonyl. Watch where the electrons go: the pair in the C–H bond stays behind on that carbon, which is what leaves it carrying a negative charge — a lone pair and a minus sign on the same atom. That is not a carbocation; nothing positive ever appears here. Note also that this is the same hydrogen an E2 would have taken, but here it leaves in its own step, before anything else happens. Deprotonation of an acidic proton is fast and reversible.',
@@ -56,8 +54,7 @@ export const e1cb: ReactionModule = {
     },
     {
       t: 0.5,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.62,
+      frames: [{ d: 1 }],
       label: { en: 'Enolate intermediate', es: 'Intermediario enolato' },
       desc: {
         en: 'A real intermediate: a genuine minimum in the energy diagram, not just a transition state. The lone pair and the minus sign on the α-carbon are one resonance form of the enolate; the other spreads the same single negative charge onto the carbonyl oxygen. Only the carbanion form is drawn, because that is the one that explains the next arrow — drawing both forms at once would put two negative charges on one molecule. The charge does not disappear here, it is only shared.',
@@ -66,8 +63,7 @@ export const e1cb: ReactionModule = {
     },
     {
       t: 0.74,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 0.9,
+      frames: [{ d: 1, arrows: true }],
       label: { en: 'The bromide leaves', es: 'Sale el bromuro' },
       desc: {
         en: 'Now, and only now, does the leaving group go. The lone pair on the α-carbon pushes a π bond into the Cα–Cβ link while the C–Br bond breaks and both of its electrons go out with the bromine. Because the bond breaks from an anion rather than from a carbocation, this is the slow step — the rate-determining one — and step 1 stays reversible.',
@@ -76,12 +72,11 @@ export const e1cb: ReactionModule = {
     },
     {
       t: 1.0,
-      // instante congelado para la figura del paso (ver ReactionStep.figureT)
-      figureT: 1.0,
+      frames: [{ d: 2 }],
       label: { en: 'Product', es: 'Producto' },
       desc: {
         en: 'Methyl vinyl ketone, a conjugated enone, plus Br⁻ and the protonated base. The new double bond is worth noting: losing the leaving group from the anion forms an enone, which is extra stabilization that a carbocation route could not have offered. One honest caveat: with a bromide, which is a good leaving group, E2 is a genuine competitor in the flask. E1cb is the pathway drawn because the α-proton is so much more acidic, and it is the unambiguous route whenever the leaving group is poor.',
-        es: 'Vinilcetona de metilo, una enona conjugada, más Br⁻ y la base protonada. Vale la pena notar el nuevo doble enlace: perder el grupo saliente desde el anión forma una enona, que es una estabilización extra que una vía carbocatión no podía ofrecer. Una salvedad honesta: con un bromuro, que es buen grupo saliente, el E2 es un competidor real en el matrazón. Se dibuja la vía E1cb porque el protón α es muchísimo más ácido, y es la vía inequívoca cuando el grupo saliente es pobre.',
+        es: 'Vinilcetona de metilo, una enona conjugada, más Br⁻ y la base protonada. Vale la pena notar el nuevo doble enlace: perder el grupo saliente desde el anión forma una enona, que es una estabilización extra que una vía carbocatión no podía ofrecer. Una salvedad honesta: con un bromuro, que es buen grupo saliente, el E2 es un competidor real en el matraz. Se dibuja la vía E1cb porque el protón α es muchísimo más ácido, y es la vía inequívoca cuando el grupo saliente es pobre.',
       },
     },
   ],
@@ -101,12 +96,5 @@ export const e1cb: ReactionModule = {
     },
     visible: t > 0.46 && t < 0.76,
   }),
-  extraLegend: [
-    { en: 'Enolate: one negative charge, shared between the α-carbon and the carbonyl oxygen', es: 'Enolato: una sola carga negativa, repartida entre el carbono α y el oxígeno del carbonilo' },
-  ],
-  scheme: [
-    { left: 1, right: 2 },
-    { left: 3, right: 4 },
-  ],
-  MoleculeView,
+  mechanism,
 };
