@@ -28,7 +28,6 @@ export const UI = {
   modeScheme: { en: 'Scheme', es: 'Esquema' },
   modeQuiz: { en: 'Quiz', es: 'Quiz' },
   modeToggleTitle: { en: 'View', es: 'Vista' },
-  exportSvg: { en: 'Save SVG', es: 'Guardar SVG' },
   exportSvgDone: { en: 'Saved', es: 'Guardado' },
   speedLabel: { en: 'Speed', es: 'Velocidad' },
   searchPlaceholder: { en: 'Search (e.g. anti, enolate)', es: 'Buscar (ej. anti, enolato)' },
@@ -72,6 +71,9 @@ export const UI = {
   prevReaction: { en: 'Previous reaction', es: 'Reacción anterior' },
   nextReaction: { en: 'Next reaction', es: 'Reacción siguiente' },
   showAll: { en: 'Show all', es: 'Mostrar todas' },
+  exportSvgHint: { en: 'Download the figure of this step (SVG)', es: 'Descargar la figura de este paso (SVG)' },
+  exportGifHint: { en: 'Download the whole animation (GIF)', es: 'Descargar la animación completa (GIF)' },
+  exportGifFailed: { en: 'The GIF could not be created in this browser.', es: 'No se pudo crear el GIF en este navegador.' },
 } as const;
 
 export type UIKey = keyof typeof UI;

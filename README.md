@@ -122,6 +122,12 @@ tres vistas, y las dos primeras salen de los mismos datos:
 - **Esquema**: el mecanismo completo de una vez, como en un libro.
 - **Quiz**: preguntas de práctica.
 
+Desde la animación se descarga el mecanismo completo como **GIF** (para
+PowerPoint o LibreOffice Impress; se anima al presentar) o la figura del paso
+como **SVG**. Salen con los colores del tema activo; el tema claro da fondo
+blanco. Las letras van como contornos (`scripts/make-glyphs.py`), así que se ven
+igual en cualquier programa.
+
 ## Idioma
 
 La app está en inglés por defecto, con un botón (🌐 EN/ES) para pasar a

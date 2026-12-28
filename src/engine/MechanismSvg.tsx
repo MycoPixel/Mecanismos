@@ -2,6 +2,8 @@ import { memo, type ReactNode } from 'react';
 import { bondKey, type Bond, type Point } from './chem';
 import { fmt, type LaidAtom, type Scene } from './geometry';
 import { lerp } from './math';
+import { SvgText } from './SvgText';
+import { advanceOf } from './glyphMetrics';
 
 const COLORS: Record<string, string> = {
   O: 'var(--oxygen)',
@@ -13,9 +15,8 @@ const COLORS: Record<string, string> = {
   B: 'var(--ink)',
 };
 const colorOf = (el: string) => COLORS[el] ?? 'var(--text)';
-const FONT = "Arimo, Arial, Helvetica, sans-serif";
 
-interface Props {
+export interface MechanismSvgProps {
   /** dibujo actual */
   a: Scene;
   /** dibujo hacia el que se transforma */
@@ -98,7 +99,7 @@ function BondShape({ bond, p, q, ep, eq }: { bond: Bond; p: Point; q: Point; ep:
 
 function Label({ la, p }: { la: LaidAtom; p: Point }) {
   if (!la.symbol) return null;
-  const half = la.symbol.length > 1 ? 11 : 6.6;
+  const half = advanceOf(la.symbol, 18) / 2;
   const [dx, dy, anchor] = {
     right: [half, 0, 'start'],
     left: [-half, 0, 'end'],
@@ -106,15 +107,9 @@ function Label({ la, p }: { la: LaidAtom; p: Point }) {
     up: [0, -17, 'middle'],
   }[la.sideAt] as [number, number, 'start' | 'end' | 'middle'];
   return (
-    <g fontFamily={FONT} fontSize={18} fontWeight={600} fill={colorOf(la.atom.el)}>
-      <text x={fmt(p[0])} y={fmt(p[1])} textAnchor="middle" dominantBaseline="central">
-        {la.symbol}
-      </text>
-      {la.side && (
-        <text x={fmt(p[0] + dx)} y={fmt(p[1] + dy)} textAnchor={anchor} dominantBaseline="central">
-          {la.side}
-        </text>
-      )}
+    <g fill={colorOf(la.atom.el)}>
+      <SvgText text={la.symbol} x={p[0]} y={p[1]} size={18} />
+      {la.side && <SvgText text={la.side} x={p[0] + dx} y={p[1] + dy} size={18} anchor={anchor} />}
     </g>
   );
 }
@@ -154,11 +149,7 @@ function Marks({ scene, id, p }: { scene: Scene; id: string; p: Point }) {
         .filter((c) => c.atom === id)
         .map((c) => {
           const [x, y] = shift(c.p);
-          return (
-            <text key="d" x={fmt(x)} y={fmt(y)} textAnchor="middle" dominantBaseline="central" fontFamily={FONT} fontSize={13} fill={color}>
-              {c.text}
-            </text>
-          );
+          return <SvgText key="d" text={c.text} x={x} y={y} size={13} fill={color} />;
         })}
     </>
   );
@@ -173,7 +164,7 @@ function faded(opacity: number, key: string, children: ReactNode) {
   );
 }
 
-export const MechanismSvg = memo(function MechanismSvg({ a, b, morph = 0, arrows = null, box, title }: Props) {
+export const MechanismSvg = memo(function MechanismSvg({ a, b, morph = 0, arrows = null, box, title }: MechanismSvgProps) {
   const next = b ?? a;
   const m = b ? morph : 0;
   const ids = [...new Set([...a.atoms.keys(), ...next.atoms.keys()])];
@@ -268,9 +259,7 @@ export const MechanismSvg = memo(function MechanismSvg({ a, b, morph = 0, arrows
         faded(
           1 - m,
           'ts',
-          <text x={fmt(a.box[0] + a.box[2] - 14)} y={fmt(a.box[1] + 18)} fontSize={18} textAnchor="middle" fill="var(--text-muted)">
-            ‡
-          </text>,
+          <SvgText text="‡" x={a.box[0] + a.box[2] - 14} y={a.box[1] + 12} size={18} fill="var(--text-muted)" />,
         )}
     </svg>
   );

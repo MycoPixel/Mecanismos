@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import type { Lang, ReactionModule } from '../engine/types';
 import { MechanismSvg } from '../engine/MechanismSvg';
-import { figureBox, filmOf } from '../engine/timeline';
+import { figureBox, filmOf, sceneLabel } from '../engine/timeline';
 import { tr } from '../i18n/strings';
 
 interface BookSchemeProps {
@@ -20,13 +20,6 @@ export function BookScheme({ reaction, lang }: BookSchemeProps) {
     .map((scene, d) => ({ scene, d }))
     .filter(({ scene, d }) => scene.arrows.length > 0 || scene.ts || d === scenes.length - 1);
 
-  const labelOf = (d: number) => {
-    if (d === scenes.length - 1) return steps[steps.length - 1].label[lang];
-    const step =
-      steps.find((s) => s.frames.some((f) => f.d === d && f.arrows)) ?? steps.find((s) => s.frames.some((f) => f.d === d));
-    return step?.label[lang] ?? '';
-  };
-
   return (
     <section className="scheme" aria-label={tr('schemeTitle', lang)}>
       <h2 className="section-title">{tr('schemeTitle', lang)}</h2>
@@ -35,7 +28,7 @@ export function BookScheme({ reaction, lang }: BookSchemeProps) {
       <div className="scheme-flow">
         {shown.map(({ scene, d }, i) => {
           const box = figureBox(scene);
-          const label = labelOf(d);
+          const label = sceneLabel(steps, scenes.length, d, lang);
           return (
             <Fragment key={d}>
               <figure className="scheme-fig" style={{ flexBasis: box[2] * 0.9 }}>

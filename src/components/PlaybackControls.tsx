@@ -15,6 +15,9 @@ interface PlaybackControlsProps {
   onRateChange: (r: number) => void;
   onExportSvg: () => void;
   exportDone: boolean;
+  onExportGif: () => void;
+  /** 0 a 1 mientras se arma el GIF; null si no hay ninguno en curso */
+  gifProgress: number | null;
   lang: Lang;
 }
 
@@ -22,7 +25,7 @@ const RATES = [0.5, 1, 1.5];
 
 export function PlaybackControls({
   t, playing, onPlayPause, onReset, onSeek, onStep, canStepBack, canStepFwd,
-  rate, onRateChange, onExportSvg, exportDone, lang,
+  rate, onRateChange, onExportSvg, exportDone, onExportGif, gifProgress, lang,
 }: PlaybackControlsProps) {
   return (
     <div className="controls">
@@ -58,9 +61,19 @@ export function PlaybackControls({
           <Icon name="restart" />
           {tr('reset', lang)}
         </button>
-        <button className="text-btn" onClick={onExportSvg}>
+        <button
+          className="text-btn"
+          onClick={onExportGif}
+          disabled={gifProgress !== null}
+          title={tr('exportGifHint', lang)}
+          aria-label={tr('exportGifHint', lang)}
+        >
           <Icon name="download" />
-          {tr(exportDone ? 'exportSvgDone' : 'exportSvg', lang)}
+          {gifProgress === null ? 'GIF' : `GIF ${Math.round(gifProgress * 100)}%`}
+        </button>
+        <button className="text-btn" onClick={onExportSvg} title={tr('exportSvgHint', lang)} aria-label={tr('exportSvgHint', lang)}>
+          <Icon name="download" />
+          {exportDone ? tr('exportSvgDone', lang) : 'SVG'}
         </button>
       </div>
     </div>

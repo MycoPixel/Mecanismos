@@ -6,7 +6,7 @@
 import { buildDrawings, type Mechanism } from './chem';
 import { layout, type Scene } from './geometry';
 import { clamp, smoothstep } from './math';
-import type { ReactionStep } from './types';
+import type { Lang, ReactionStep } from './types';
 
 export interface Frame {
   /** índice de la etapa (dibujo) del mecanismo */
@@ -89,4 +89,12 @@ export function restingT(steps: ReactionStep[], index: number): number {
   const span = (end - step.t) / step.frames.length;
   const withArrows = Math.max(0, step.frames.findIndex((f) => f.arrows));
   return step.t + span * (withArrows + 0.6);
+}
+
+/** Nombre del paso al que pertenece el dibujo `d`; el último dibujo es el del último paso. */
+export function sceneLabel(steps: ReactionStep[], total: number, d: number, lang: Lang): string {
+  if (d === total - 1) return steps[steps.length - 1].label[lang];
+  const step =
+    steps.find((s) => s.frames.some((f) => f.d === d && f.arrows)) ?? steps.find((s) => s.frames.some((f) => f.d === d));
+  return step?.label[lang] ?? '';
 }

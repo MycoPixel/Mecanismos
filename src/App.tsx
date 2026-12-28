@@ -23,6 +23,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [activeKey, setActiveKey] = useState(DEFAULT_REACTION_KEY);
   const [exportDone, setExportDone] = useState(false);
+  const [gifProgress, setGifProgress] = useState<number | null>(null);
   // El modo de vista sobrevive al cambio de reacción
   const [viewMode, setViewMode] = useState<ViewMode>('anim');
   const active = REACTIONS_BY_KEY[activeKey];
@@ -114,29 +115,25 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [playing, play, stop, stepBy, viewMode]);
 
-  const handleExportSvg = useCallback(() => {
-    const svgEl = document.querySelector('#stage svg.mech-svg');
-    if (!svgEl) return;
-    // El archivo se abre fuera de la app: las variables CSS van resueltas.
-    const styles = getComputedStyle(document.documentElement);
-    const [x, y, width, height] = svgEl.getAttribute('viewBox')!.split(' ').map(Number);
-    const source = new XMLSerializer()
-      .serializeToString(svgEl)
-      .replace(/^<svg/, `<svg width="${width * 2}" height="${height * 2}"`)
-      .replace(/(<svg[^>]*>)/, `$1<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="var(--panel)"/>`)
-      .replace(/var\((--[\w-]+)\)/g, (_, name: string) => styles.getPropertyValue(name).trim());
-    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `mecanismo-${active.key}-paso${stepIndex + 1}.svg`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const handleExportSvg = useCallback(async () => {
+    const { downloadStepSvg } = await import('./engine/exportFigure');
+    downloadStepSvg(active, t, `mecanismo-${active.key}-paso${stepIndex + 1}.svg`);
     setExportDone(true);
     setTimeout(() => setExportDone(false), 2200);
-  }, [active.key, stepIndex]);
+  }, [active, t, stepIndex]);
+
+  const handleExportGif = useCallback(async () => {
+    setGifProgress(0);
+    try {
+      const { downloadGif } = await import('./engine/exportFigure');
+      await downloadGif(active, lang, `mecanismo-${active.key}.gif`, setGifProgress);
+    } catch (error) {
+      console.error(error);
+      window.alert(tr('exportGifFailed', lang));
+    } finally {
+      setGifProgress(null);
+    }
+  }, [active, lang]);
 
   const ordered = CATEGORIES.flatMap((cat) => REACTIONS.filter((r) => r.category === cat));
   const activeIndexInList = ordered.findIndex((r) => r.key === activeKey);
@@ -217,6 +214,8 @@ export default function App() {
                   onRateChange={setRate}
                   onExportSvg={handleExportSvg}
                   exportDone={exportDone}
+                  onExportGif={handleExportGif}
+                  gifProgress={gifProgress}
                   lang={lang}
                 />
               </Stage>
