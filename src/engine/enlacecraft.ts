@@ -189,8 +189,9 @@ export function buildProject(items: Item[], title: string) {
         text(c.text, x, y - 9, 11);
       }
 
-      // Las flechas curvas de EnlaceCraft son parábolas: se busca la que pasa
-      // por el mismo punto medio que la nuestra.
+      // Flechas en arco (`arc`), la misma curva que dibujamos aquí: basta con
+      // los extremos y la altura, que EnlaceCraft guarda como el doble de la
+      // distancia del punto medio a la recta.
       for (const arrow of scene.arrows) {
         const [p0, c1, c2, p3] = arrow.curve.map(at);
         const mid = [0, 1].map((i) => (p0[i] + 3 * c1[i] + 3 * c2[i] + p3[i]) / 8);
@@ -202,6 +203,7 @@ export function buildProject(items: Item[], title: string) {
           x1: p0[0], y1: p0[1], x2: p3[0], y2: p3[1],
           variant: bow >= 0 ? 'curved' : 'curvedReverse',
           curvature: round(Math.abs(bow)),
+          arc: true,
           barb: arrow.half ? 'single' : 'full',
           headSize: 'small',
         });
